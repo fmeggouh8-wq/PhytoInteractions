@@ -1,3 +1,4 @@
+Python
 
 import streamlit as st
 import pandas as pd
@@ -30,26 +31,69 @@ terme = st.text_input(
     "Entrez le nom d'une plante ou d'un médicament"
 )
 
+# Filtre par gravité
+st.subheader("Filtrer par gravité")
+
+gravites = ["Toutes", "Élevée", "Modérée", "Faible"]
+
+gravite_choisie = st.selectbox(
+    "Choisir un niveau de gravité",
+    gravites
+)
+
+# Préparation des données
+resultat = interactions.copy()
+
+# Application du filtre de gravité
+if gravite_choisie != "Toutes":
+    resultat = resultat[
+        resultat["gravite"]
+        .astype(str)
+        .str.contains(gravite_choisie, case=False, na=False)
+    ]
+
+# Recherche par plante ou médicament
 if terme:
     mots = terme.strip().lower().split()
 
-    resultat = interactions.copy()
-
-    # Chaque mot doit être trouvé dans la plante OU le médicament
     for mot in mots:
         resultat = resultat[
-            resultat["plante"].str.lower().str.contains(mot, na=False) |
-            resultat["medicament"].str.lower().str.contains(mot, na=False)
+            resultat["plante"].astype(str).str.lower().str.contains(mot, na=False) |
+            resultat["medicament"].astype(str).str.lower().str.contains(mot, na=False)
         ]
 
+# Couleurs selon la gravité
+def colorer_gravite(ligne):
+    gravite = str(ligne["gravite"]).lower()
+
+    if "élevée" in gravite or "elevee" in gravite:
+        couleur = "background-color: #ffcccc"
+    elif "modérée" in gravite or "moderee" in gravite:
+        couleur = "background-color: #ffe5b4"
+    elif "faible" in gravite:
+        couleur = "background-color: #d4edda"
+    else:
+        couleur = ""
+
+    return [couleur] * len(ligne)
+
+# Affichage des résultats
+if terme or gravite_choisie != "Toutes":
     if resultat.empty:
         st.warning("Aucune interaction trouvée.")
     else:
         st.success(f"{len(resultat)} interaction(s) trouvée(s).")
-        st.dataframe(resultat, use_container_width=True)
+
+        st.dataframe(
+            resultat.style.apply(colorer_gravite, axis=1),
+            use_container_width=True
+        )
 
 # Affichage de toutes les interactions
 st.divider()
 st.header("📋 Toutes les interactions")
 
-st.dataframe(interactions, use_container_width=True)
+st.dataframe(
+    interactions.style.apply(colorer_gravite, axis=1),
+    use_container_width=True
+)
