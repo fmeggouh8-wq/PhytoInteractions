@@ -31,26 +31,16 @@ terme = st.text_input(
 )
 
 if terme:
-
     mots = terme.strip().lower().split()
 
-    # Recherche dans les plantes et les médicaments
-    masque_plante = (
-        interactions["plante"].str.lower().apply(
-            lambda x: all(mot in x for mot in mots)
-        )
-    )
+    resultat = interactions.copy()
 
-    masque_medicament = (
-        interactions["medicament"].str.lower().apply(
-            lambda x: all(mot in x for mot in mots)
-        )
-    )
-
-    # Recherche combinée plante + médicament
-    masque = masque_plante | masque_medicament
-
-    resultat = interactions[masque]
+    # Chaque mot doit être trouvé dans la plante OU le médicament
+    for mot in mots:
+        resultat = resultat[
+            resultat["plante"].str.lower().str.contains(mot, na=False) |
+            resultat["medicament"].str.lower().str.contains(mot, na=False)
+        ]
 
     if resultat.empty:
         st.warning("Aucune interaction trouvée.")
