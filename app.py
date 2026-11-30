@@ -55,10 +55,38 @@ if gravite_choisie != "Toutes":
 if terme:
     mots = terme.strip().lower().split()
 
+    # Recherche des noms scientifiques correspondant au nom commun
+    plantes_trouvees = plantes[
+        plantes["nom_commun"].astype(str).str.lower().str.contains(
+            terme.strip(), na=False, regex=False
+        )
+        |
+        plantes["nom_scientifique"].astype(str).str.lower().str.contains(
+            terme.strip(), na=False, regex=False
+        )
+    ]
+
+    noms_scientifiques = (
+        plantes_trouvees["nom_scientifique"]
+        .astype(str)
+        .str.lower()
+        .tolist()
+    )
+
+    # Recherche dans les interactions
     for mot in mots:
         resultat = resultat[
-            resultat["plante"].astype(str).str.lower().str.contains(mot, na=False) |
-            resultat["medicament"].astype(str).str.lower().str.contains(mot, na=False)
+            resultat["plante"].astype(str).str.lower().str.contains(
+                mot, na=False, regex=False
+            )
+            |
+            resultat["medicament"].astype(str).str.lower().str.contains(
+                mot, na=False, regex=False
+            )
+            |
+            resultat["plante"].astype(str).str.lower().isin(
+                noms_scientifiques
+            )
         ]
 
 # Couleurs selon la gravité
