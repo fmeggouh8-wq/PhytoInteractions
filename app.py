@@ -232,6 +232,7 @@ if st.button("🔎 Rechercher sur SUPP.AI"):
         st.warning("Entrez un nom pour commencer.")
 
 st.divider()
+
 st.subheader("🔬 Interactions détaillées SUPP.AI")
 
 plante_choisie = st.text_input(
@@ -309,10 +310,10 @@ if st.button("Voir les interactions de cette plante"):
                                     "**Synonymes :**",
                                     ", ".join(agent.get("synonyms", []))
                                 )
-                                st.markdown(
-                                    "### Données scientifiques détaillées"
-                                )
-                                                                etudes = interaction.get("evidence", [])
+
+                                st.markdown("### Données scientifiques détaillées")
+
+                                etudes = interaction.get("evidence", [])
 
                                 if etudes:
                                     for numero_etude, etude in enumerate(
@@ -327,48 +328,40 @@ if st.button("Voir les interactions de cette plante"):
 
                                         st.write(
                                             "**Titre :**",
-                                            article.get(
-                                                "title", "Titre non précisé"
-                                            )
+                                            article.get("title", "Non précisé")
                                         )
                                         st.write(
                                             "**Revue :**",
-                                            article.get(
-                                                "venue", "Non précisée"
-                                            )
+                                            article.get("venue", "Non précisée")
                                         )
                                         st.write(
-                                            "**Étude chez l’humain :**",
-                                            "Oui" if article.get(
-                                                "human_study"
-                                            ) else "Non ou non précisé"
+                                            "**Étude chez l'humain :**",
+                                            "Oui" if article.get("human_study")
+                                            else "Non ou non précisé"
                                         )
                                         st.write(
                                             "**Étude animale :**",
-                                            "Oui" if article.get(
-                                                "animal_study"
-                                            ) else "Non ou non précisé"
+                                            "Oui" if article.get("animal_study")
+                                            else "Non ou non précisé"
                                         )
 
                                         if article.get("pmid"):
                                             st.write(
                                                 "**PMID :**",
-                                                article.get("pmid")
+                                                article["pmid"]
                                             )
 
                                         if article.get("doi"):
                                             st.write(
                                                 "**DOI :**",
-                                                article.get("doi")
+                                                article["doi"]
                                             )
 
-                                        phrases = etude.get("sentences", [])
-
-                                        for phrase in phrases:
+                                        for phrase in etude.get("sentences", []):
                                             morceaux = phrase.get("spans", [])
                                             texte = "".join(
-                                                morceau.get("text", "")
-                                                for morceau in morceaux
+                                                m.get("text", "")
+                                                for m in morceaux
                                             )
 
                                             if texte.strip():
@@ -378,11 +371,13 @@ if st.button("Voir les interactions de cette plante"):
                                                 )
 
                                         st.markdown("---")
+
                                 else:
                                     st.info(
                                         "Aucune étude détaillée disponible "
                                         "pour cette interaction."
                                     )
+
                     else:
                         st.info(
                             "La réponse ne contient pas de liste "
@@ -391,7 +386,6 @@ if st.button("Voir les interactions de cette plante"):
 
         except requests.exceptions.RequestException as erreur:
             st.error(f"Erreur de connexion : {erreur}")
+
         except ValueError as erreur:
             st.error(f"Erreur lors de la lecture des données : {erreur}")
-
-    
