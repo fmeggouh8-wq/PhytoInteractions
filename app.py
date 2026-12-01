@@ -160,3 +160,73 @@ for index, ligne in resultat.iterrows():
         st.write("**Niveau de preuve :**", ligne["niveau_preuve"])
 
         st.write("**Référence scientifique :**", ligne["reference"])
+# =====================================
+# RECHERCHE SCIENTIFIQUE EN LIGNE
+# SUPP.AI
+# =====================================
+
+import requests
+
+st.divider()
+st.header("🌐 Recherche scientifique en ligne")
+st.caption("Recherche dans la base de données SUPP.AI")
+
+recherche_web = st.text_input(
+    "Rechercher une plante ou un médicament",
+    key="recherche_supp_ai"
+)
+
+if st.button("🔎 Rechercher sur SUPP.AI"):
+    if recherche_web.strip():
+
+        with st.spinner("Recherche scientifique en cours..."):
+            try:
+                url = "https://supp.ai/api/agent/search"
+
+                response = requests.get(
+                    url,
+                    params={"q": recherche_web.strip()},
+                    timeout=20
+                )
+
+                response.raise_for_status()
+                donnees = response.json()
+
+                resultats_web = donnees.get("results", [])
+
+                if resultats_web:
+                    st.success(
+                        f"{len(resultats_web)} résultat(s) trouvé(s)"
+                    )
+
+                    for agent in resultats_web:
+                        st.markdown("---")
+                        st.subheader(
+                            agent.get("preferred_name", "Nom inconnu")
+                        )
+
+                        st.write(
+                            "**Type :**",
+                            agent.get("ent_type", "Non précisé")
+                        )
+
+                        st.write(
+                            "**Synonymes :**",
+                            ", ".join(agent.get("synonyms", []))
+                        )
+
+                        st.write(
+                            "**Interactions recensées :**",
+                            agent.get("interacts_with_count", 0)
+                        )
+
+                        st.write("**Identifiant :**", agent.get("cui"))
+
+                else:
+                    st.info("Aucun résultat trouvé.")
+
+            except requests.exceptions.RequestException as erreur:
+                st.error(f"Erreur de connexion : {erreur}")
+
+    else:
+        st.warning("Entrez un nom pour commencer.")
