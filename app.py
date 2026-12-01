@@ -338,24 +338,51 @@ if st.button("Voir les interactions de cette plante"):
                                             article.get("venue", "Non précisée")
                                         )
 
+                                                                                humain = article.get("human_study")
+                                        animal = article.get("animal_study")
+                                        clinique = article.get("clinical_study")
+
                                         st.write(
                                             "**Étude chez l'humain :**",
-                                            "Oui" if article.get("human_study")
-                                            else "Non ou non précisé"
+                                            "Oui" if humain is True
+                                            else "Non" if humain is False
+                                            else "Non renseigné"
                                         )
 
                                         st.write(
                                             "**Étude animale :**",
-                                            "Oui" if article.get("animal_study")
-                                            else "Non ou non précisé"
+                                            "Oui" if animal is True
+                                            else "Non" if animal is False
+                                            else "Non renseigné"
                                         )
 
                                         st.write(
                                             "**Étude clinique :**",
-                                            "Oui" if article.get("clinical_study")
-                                            else "Non ou non précisé"
+                                            "Oui" if clinique is True
+                                            else "Non" if clinique is False
+                                            else "Non renseigné"
                                         )
 
+                                        if humain is True and animal is True:
+                                            st.info(
+                                                "Type d'étude : données humaines "
+                                                "et animales signalées."
+                                            )
+                                        elif humain is True:
+                                            st.info(
+                                                "Type d'étude : étude humaine "
+                                                "signalée."
+                                            )
+                                        elif animal is True:
+                                            st.info(
+                                                "Type d'étude : étude animale "
+                                                "signalée."
+                                            )
+                                        else:
+                                            st.info(
+                                                "Type d'étude : indéterminé "
+                                                "avec les informations disponibles."
+                                            )
                                         if article.get("retraction"):
                                             st.error(
                                                 "⚠️ Attention : cet article "
