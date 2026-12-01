@@ -240,6 +240,8 @@ if st.button("Voir les interactions de cette plante"):
     try:
          rl_recherche = "https://supp.ai/api/agent/search"
 
+        reponse_recherche = requests.get(        url_recherche = "https://supp.ai/api/agent/search"
+
         reponse_recherche = requests.get(
             url_recherche,
             params={"q": plante_choisie.strip()},
@@ -248,7 +250,7 @@ if st.button("Voir les interactions de cette plante"):
 
         reponse_recherche.raise_for_status()
         donnees_recherche = reponse_recherche.json()
-        resultats = donnees_recherche.get("resuluts", [])
+        resultats = donnees_recherche.get("results", [])
 
         if not resultats:
             st.warning("Aucune plante trouvée dans SUPP.AI.")
