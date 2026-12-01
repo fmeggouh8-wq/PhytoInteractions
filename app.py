@@ -234,72 +234,95 @@ if st.button("🔎 Rechercher sur SUPP.AI"):
 st.divider()
 st.subheader("🔬 Interactions détaillées SUPP.AI")
 
-plante_choisie = st.text_input("Nom de la plante à rechercher", value="Ginkgo biloba")
-
+plante_choisie = st.text_input(
+    "Nom de la plante à rechercher",
+    value="Ginkgo biloba",
+    key="plante_interactions_supp_ai"
+)
 
 if st.button("Voir les interactions de cette plante"):
-    try:
-        url_recherche = "https://supp.ai/api/agent/search"
+    if not plante_choisie.strip():
+        st.warning("Entrez le nom d'une plante.")
+    else:
+        try:
+            with st.spinner("Recherche de la plante dans SUPP.AI..."):
+                url_recherche = "https://supp.ai/api/agent/search"
 
-        reponse_recherche = requests.get(
-            url_recherche,
-            params={"q": plante_choisie.strip()},
-            timeout=20
-        )
+                reponse_recherche = requests.get(
+                    url_recherche,
+                    params={"q": plante_choisie.strip()},
+                    timeout=20
+                )
+                reponse_recherche.raise_for_status()
 
-        reponse_recherche.raise_for_status()
-        donnees_recherche = reponse_recherche.json()
-        resultats = donnees_recherche.get("results", [])
+                donnees_recherche = reponse_recherche.json()
+                resultats = donnees_recherche.get("results", [])
 
-        if not resultats:
-            st.warning("Aucune plante trouvée dans SUPP.AI.")
-            st.stop()
+            if not resultats:
+                st.warning("Aucun résultat trouvé dans SUPP.AI.")
+            else:
+                agent_trouve = resultats[0]
+                cui = agent_trouve.get("cui")
 
-        agent_trouve = resultats[0]
-        cui = agent_trouve.get("cui")
+                if not cui:
+                    st.warning("Identifiant introuvable dans le résultat.")
+                else:
+                    url_interactions = (
+                        f"https://supp.ai/api/agent/{cui}/interactions?p=1"
+                    )
 
-        if not cui:
-            st.warning("Identifiant introuvable.")
-            st.stop()
+                    with st.spinner("Récupération des interactions..."):
+                        reponse_interactions = requests.get(
+                            url_interactions,
+                            timeout=20
+                        )
+                        reponse_interactions.raise_for_status()
+                        donnees_interactions = reponse_interactions.json()
 
-        url_interactions = f"https://supp.ai/api/agent/{cui}/interactions?p=1"
+                    st.success("Données récupérées !")
 
-        reponse_recherche.raise_for_status()
-        donnees_recherche = reponse_recherche.json()
-        resultats = donnees_recherche.get("results", [])
+                    liste_interactions = donnees_interactions.get(
+                        "interactions", []
+                    )
 
-        if not resultats:
-            st.warning("Aucune plante trouvée dans SUPP.AI.")
-            st.stop()
+                    if liste_interactions:
+                        for numero, interaction in enumerate(
+                            liste_interactions, start=1
+                        ):
+                            agent = interaction.get("agent", {})
+                            nom = agent.get(
+                                "preferred_name",
+                                "Substance inconnue"
+                            )
 
-        agent_trouve = resultats[0]
-        cui = agent_trouve.get("cui")
+                            with st.expander(
+                                f"Interaction {numero} : {nom}"
+                            ):
+                                st.write(
+                                    "**Identifiant :**",
+                                    interaction.get(
+                                        "interaction_id", "Non précisé"
+                                    )
+                                )
+                                st.write("**Nom :**", nom)
+                                st.write(
+                                    "**Synonymes :**",
+                                    ", ".join(agent.get("synonyms", []))
+                                )
+                                st.markdown(
+                                    "### Données scientifiques détaillées"
+                                )
+                                st.json(interaction)
+                    else:
+                        st.info(
+                            "La réponse ne contient pas de liste "
+                            "'interactions'."
+                        )
 
-        if not cui:
-            st.warning("Identifiant introuvable.")
-            st.stop()
-
-        url_interactions = f"https://supp.ai/api/agent/{cui}/interactions?p=1"
-
-        with st.spinner("Récupération des interactions..."):
-            response = requests.get(url_interactions, timeout=20)
-            response.raise_for_status()
-            donnees_interactions = response.json()
-
-        st.success("Données récupérées !")
-
-        liste_interactions = donnees_interactions.get("interactions", [])
-
-        for numero, interaction in enumerate(liste_interactions, start=1):
-            agent = interaction.get("agent", {})
-            nom = agent.get("preferred_name", "Substance inconnue")
-
-            with st.expander(f"Interaction {numero} : {nom}"):
-                st.write("**Identifiant :**", interaction.get("interaction_id", "Non précisé"))
-                st.write("**Nom :**", nom)
-                st.write("**Synonymes :**", ", ".join(agent.get("synonyms", [])))
-                st.markdown("### Données scientifiques détaillées")
-                st.json(interaction)
+        except requests.exceptions.RequestException as erreur:
+            st.error(f"Erreur de connexion : {erreur}")
+        except ValueError as erreur:
+            st.error(f"Erreur lors de la lecture des données : {erreur}")
 
     except Exception as erreur:
         st.error(f"Erreur : {erreur}")
