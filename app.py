@@ -240,14 +240,13 @@ if st.button("Voir les interactions de cette plante"):
     try:
          rl_recherche = "https://supp.ai/api/agent/search"
 
-        reponse_recherche = requests.get(        url_recherche = "https://supp.ai/api/agent/search"
-
+        reponse_recherche = requests.get(        
+        url_recherche = "https://supp.ai/api/agent/search"
         reponse_recherche = requests.get(
             url_recherche,
             params={"q": plante_choisie.strip()},
             timeout=20
         )
-
         reponse_recherche.raise_for_status()
         donnees_recherche = reponse_recherche.json()
         resultats = donnees_recherche.get("results", [])
@@ -264,6 +263,7 @@ if st.button("Voir les interactions de cette plante"):
             st.stop()
 
         url_interactions = f"https://supp.ai/api/agent/{cui}/interactions?p=1"
+
         with st.spinner("Récupération des interactions..."):
             response = requests.get(url_interactions, timeout=20)
             response.raise_for_status()
