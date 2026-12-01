@@ -338,7 +338,7 @@ if st.button("Voir les interactions de cette plante"):
                                             article.get("venue", "Non précisée")
                                         )
 
-                                                                                humain = article.get("human_study")
+                                        humain = article.get("human_study")
                                         animal = article.get("animal_study")
                                         clinique = article.get("clinical_study")
 
