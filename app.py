@@ -369,7 +369,7 @@ if st.button("Voir les interactions de cette plante"):
                                                 f"[🔗 Consulter l'article sur PubMed](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)"
                                             )
 
-                                                                                if article.get("doi"):
+                                        if article.get("doi"):
                                             st.write(
                                                 "**DOI :**",
                                                 article["doi"]
