@@ -98,9 +98,11 @@ def colorer_gravite(ligne):
     elif "modérée" in gravite or "moderee" in gravite:
         couleur = "background-color: #ffe5b4"
     elif "faible" in gravite:
-        couleur = "background-color: #d4edda"
-    else:
-        couleur = ""
+    couleur = "background-color: #d4edda"
+elif "déterminer" in gravite or "determiner" in gravite:
+    couleur = "background-color: #e0e0e0"
+else:
+    couleur = ""
 
     return [couleur] * len(ligne)
 
