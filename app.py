@@ -324,5 +324,4 @@ if st.button("Voir les interactions de cette plante"):
         except ValueError as erreur:
             st.error(f"Erreur lors de la lecture des données : {erreur}")
 
-    except Exception as erreur:
-        st.error(f"Erreur : {erreur}")
+    
