@@ -316,8 +316,8 @@ if st.button("Voir les interactions de cette plante"):
 
                                 etudes = interaction.get("evidence", [])
 
+                                
                                 if etudes:
-                                    
                                     for numero_etude, etude in enumerate(
                                         etudes, start=1
                                     ):
@@ -332,27 +332,30 @@ if st.button("Voir les interactions de cette plante"):
                                             "**Titre :**",
                                             article.get("title", "Non précisé")
                                         )
+
                                         st.write(
                                             "**Revue :**",
                                             article.get("venue", "Non précisée")
                                         )
+
                                         st.write(
                                             "**Étude chez l'humain :**",
                                             "Oui" if article.get("human_study")
                                             else "Non ou non précisé"
                                         )
+
                                         st.write(
                                             "**Étude animale :**",
                                             "Oui" if article.get("animal_study")
                                             else "Non ou non précisé"
                                         )
+
                                         st.write(
                                             "**Étude clinique :**",
                                             "Oui" if article.get("clinical_study")
                                             else "Non ou non précisé"
                                         )
 
-                                        
                                         if article.get("retraction"):
                                             st.error(
                                                 "⚠️ Attention : cet article "
@@ -361,9 +364,7 @@ if st.button("Voir les interactions de cette plante"):
 
                                         if article.get("pmid"):
                                             pmid = article["pmid"]
-
                                             st.write("**PMID :**", pmid)
-
                                             st.markdown(
                                                 f"[🔗 Consulter l'article sur PubMed](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)"
                                             )
@@ -372,8 +373,6 @@ if st.button("Voir les interactions de cette plante"):
                                             st.write(
                                                 "**DOI :**",
                                                 article["doi"]
-                                            )
-
                                             )
 
                                         for phrase in etude.get("sentences", []):
@@ -390,6 +389,13 @@ if st.button("Voir les interactions de cette plante"):
                                                 )
 
                                         st.markdown("---")
+
+                                else:
+                                    st.info(
+                                        "Aucune étude détaillée disponible "
+                                        "pour cette interaction."
+                                    )
+
 
                                 else:
                                     st.info(
