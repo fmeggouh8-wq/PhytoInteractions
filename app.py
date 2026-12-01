@@ -312,7 +312,77 @@ if st.button("Voir les interactions de cette plante"):
                                 st.markdown(
                                     "### Données scientifiques détaillées"
                                 )
-                                st.json(interaction)
+                                                                etudes = interaction.get("evidence", [])
+
+                                if etudes:
+                                    for numero_etude, etude in enumerate(
+                                        etudes, start=1
+                                    ):
+                                        article = etude.get("paper", {})
+
+                                        st.markdown(
+                                            f"#### Étude {numero_etude} : "
+                                            f"{article.get('year', 'Année inconnue')}"
+                                        )
+
+                                        st.write(
+                                            "**Titre :**",
+                                            article.get(
+                                                "title", "Titre non précisé"
+                                            )
+                                        )
+                                        st.write(
+                                            "**Revue :**",
+                                            article.get(
+                                                "venue", "Non précisée"
+                                            )
+                                        )
+                                        st.write(
+                                            "**Étude chez l’humain :**",
+                                            "Oui" if article.get(
+                                                "human_study"
+                                            ) else "Non ou non précisé"
+                                        )
+                                        st.write(
+                                            "**Étude animale :**",
+                                            "Oui" if article.get(
+                                                "animal_study"
+                                            ) else "Non ou non précisé"
+                                        )
+
+                                        if article.get("pmid"):
+                                            st.write(
+                                                "**PMID :**",
+                                                article.get("pmid")
+                                            )
+
+                                        if article.get("doi"):
+                                            st.write(
+                                                "**DOI :**",
+                                                article.get("doi")
+                                            )
+
+                                        phrases = etude.get("sentences", [])
+
+                                        for phrase in phrases:
+                                            morceaux = phrase.get("spans", [])
+                                            texte = "".join(
+                                                morceau.get("text", "")
+                                                for morceau in morceaux
+                                            )
+
+                                            if texte.strip():
+                                                st.write(
+                                                    "**Extrait scientifique :**",
+                                                    texte
+                                                )
+
+                                        st.markdown("---")
+                                else:
+                                    st.info(
+                                        "Aucune étude détaillée disponible "
+                                        "pour cette interaction."
+                                    )
                     else:
                         st.info(
                             "La réponse ne contient pas de liste "
