@@ -236,17 +236,34 @@ st.subheader("🔬 Interactions détaillées SUPP.AI")
 
 plante_choisie = st.text_input("Nom de la plante à rechercher", value="Ginkgo biloba")
 
+
 if st.button("Voir les interactions de cette plante"):
     try:
-         rl_recherche = "https://supp.ai/api/agent/search"
-
-        reponse_recherche = requests.get(        
         url_recherche = "https://supp.ai/api/agent/search"
+
         reponse_recherche = requests.get(
             url_recherche,
             params={"q": plante_choisie.strip()},
             timeout=20
         )
+
+        reponse_recherche.raise_for_status()
+        donnees_recherche = reponse_recherche.json()
+        resultats = donnees_recherche.get("results", [])
+
+        if not resultats:
+            st.warning("Aucune plante trouvée dans SUPP.AI.")
+            st.stop()
+
+        agent_trouve = resultats[0]
+        cui = agent_trouve.get("cui")
+
+        if not cui:
+            st.warning("Identifiant introuvable.")
+            st.stop()
+
+        url_interactions = f"https://supp.ai/api/agent/{cui}/interactions?p=1"
+
         reponse_recherche.raise_for_status()
         donnees_recherche = reponse_recherche.json()
         resultats = donnees_recherche.get("results", [])
