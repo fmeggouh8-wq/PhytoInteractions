@@ -242,11 +242,10 @@ if st.button("Voir les interactions de Ginkgo biloba"):
             response = requests.get(url_interactions, timeout=20)
             response.raise_for_status()
             donnees_interactions = response.json()
-
  st.success("Données récupérées !")
  liste_interactions = donnees_interactions.get("interactions", [])
 
-for numero, interaction in enumerate(liste_interactions, start=1):
+ for numero, interaction in enumerate(liste_interactions, start=1):
 
     agent = interaction.get("agent", {})
     nom = agent.get("preferred_name", "Substance inconnue")
