@@ -238,17 +238,17 @@ plante_choisie = st.text_input("Nom de la plante à rechercher", value="Ginkgo b
 
 if st.button("Voir les interactions de cette plante"):
     try:
-         url_recherche = "https://supp.ai/api/agent/search"
+         rl_recherche = "https://supp.ai/api/agent/search"
 
         reponse_recherche = requests.get(
             url_recherche,
             params={"q": plante_choisie.strip()},
             timeout=20
         )
-        reponse_recherche.raise_for_status()
 
+        reponse_recherche.raise_for_status()
         donnees_recherche = reponse_recherche.json()
-        resultats = donnees_recherche.get("results", [])
+        resultats = donnees_recherche.get("resuluts", [])
 
         if not resultats:
             st.warning("Aucune plante trouvée dans SUPP.AI.")
@@ -258,11 +258,10 @@ if st.button("Voir les interactions de cette plante"):
         cui = agent_trouve.get("cui")
 
         if not cui:
-            st.warning("Identifiant de la plante introuvable.")
+            st.warning("Identifiant introuvable.")
             st.stop()
 
         url_interactions = f"https://supp.ai/api/agent/{cui}/interactions?p=1"
-
         with st.spinner("Récupération des interactions..."):
             response = requests.get(url_interactions, timeout=20)
             response.raise_for_status()
