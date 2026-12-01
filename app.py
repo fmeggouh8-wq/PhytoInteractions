@@ -352,6 +352,7 @@ if st.button("Voir les interactions de cette plante"):
                                             else "Non ou non précisé"
                                         )
 
+                                        
                                         if article.get("retraction"):
                                             st.error(
                                                 "⚠️ Attention : cet article "
@@ -359,15 +360,20 @@ if st.button("Voir les interactions de cette plante"):
                                             )
 
                                         if article.get("pmid"):
-                                            st.write(
-                                                "**PMID :**",
-                                                article["pmid"]
+                                            pmid = article["pmid"]
+
+                                            st.write("**PMID :**", pmid)
+
+                                            st.markdown(
+                                                f"[🔗 Consulter l'article sur PubMed](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)"
                                             )
 
                                         if article.get("doi"):
                                             st.write(
                                                 "**DOI :**",
                                                 article["doi"]
+                                            )
+
                                             )
 
                                         for phrase in etude.get("sentences", []):
