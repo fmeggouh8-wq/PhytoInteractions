@@ -244,7 +244,23 @@ if st.button("Voir les interactions de Ginkgo biloba"):
             donnees_interactions = response.json()
 
         st.success("Données récupérées !")
-        st.json(donnees_interactions)
+       liste_interactions = donnees_interactions.get("interactions", [])
 
+for numero, interaction in enumerate(liste_interactions, start=1):
+
+    agent = interaction.get("agent", {})
+    nom = agent.get("preferred_name", "Substance inconnue")
+
+    with st.expander(f"Interaction {numero} : {nom}"):
+
+        st.write("**Identifiant :**", interaction.get("interaction_id", "Non précisé"))
+
+        st.write("**Nom :**", nom)
+
+        st.write("**Synonymes :**", ", ".join(agent.get("synonyms", [])))
+
+        st.markdown("### Données scientifiques détaillées")
+
+        st.json(interaction)
     except Exception as erreur:
         st.error(f"Erreur : {erreur}")
