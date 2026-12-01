@@ -25,7 +25,25 @@ st.divider()
 
 # Recherche
 st.header("🔎 Recherche d'interactions")
+st.markdown("""
+### 🎨 Légende des niveaux de gravité
 
+<span style="background-color:#ffcccc; padding:5px 10px;">
+Gravité élevée
+</span>
+
+<span style="background-color:#ffe5b4; padding:5px 10px;">
+Gravité modérée
+</span>
+
+<span style="background-color:#d4edda; padding:5px 10px;">
+Gravité faible
+</span>
+
+<span style="background-color:#e0e0e0; padding:5px 10px;">
+Gravité à déterminer
+</span>
+""", unsafe_allow_html=True)
 terme = st.text_input(
     "Entrez le nom d'une plante ou d'un médicament"
 )
