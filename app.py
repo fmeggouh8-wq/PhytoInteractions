@@ -140,7 +140,23 @@ if terme or gravite_choisie != "Toutes":
 st.divider()
 st.header("📋 Toutes les interactions")
 
-st.dataframe(
-    interactions.style.apply(colorer_gravite, axis=1),
-    use_container_width=True
-)
+# Fiches détaillées des interactions
+st.subheader("📚 Fiches détaillées des interactions")
+
+for index, ligne in resultat.iterrows():
+
+    with st.expander(
+        f"🌿 {ligne['plante']} — 💊 {ligne['medicament']}"
+    ):
+
+        st.write("**Type d'interaction :**", ligne["type_interaction"])
+
+        st.write("**Mécanisme :**", ligne["mecanisme"])
+
+        st.write("**Effet possible :**", ligne["effet"])
+
+        st.write("**Gravité :**", ligne["gravite"])
+
+        st.write("**Niveau de preuve :**", ligne["niveau_preuve"])
+
+        st.write("**Référence scientifique :**", ligne["reference"])
