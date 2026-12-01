@@ -322,6 +322,11 @@ if st.button("Voir les interactions de cette plante"):
                                         etudes, start=1
                                     ):
                                         article = etude.get("paper", {})
+                                                                                st.markdown(
+                                            f"#### Étude {numero_etude} : "
+                                            f"{article.get('year', 'Année inconnue')}"
+                                        )
+
                                         texte_detection = article.get("title", "")
 
                                         for phrase in etude.get("sentences", []):
@@ -339,12 +344,18 @@ if st.button("Voir les interactions de cette plante"):
                                             "cell culture",
                                             "cell cultures",
                                             "cultured cells",
+                                            "endothelial cells",
+                                            "macrophages",
+                                            "ecv304",
                                             "cell line",
                                             "cell lines",
                                             "primary cells",
                                             "isolated cells",
+                                            "cellular model",
                                             "culture cellulaire",
-                                            "cultures cellulaires"
+                                            "cultures cellulaires",
+                                            "cellules endothéliales",
+                                            "cellules cultivées"
                                         ]
 
                                         etude_in_vitro = any(
@@ -356,10 +367,6 @@ if st.button("Voir les interactions de cette plante"):
                                             "**Étude in vitro :**",
                                             "Probable" if etude_in_vitro
                                             else "Non détectée"
-                                        )
-                                        st.markdown(
-                                            f"#### Étude {numero_etude} : "
-                                            f"{article.get('year', 'Année inconnue')}"
                                         )
 
                                         st.write(
