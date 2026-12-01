@@ -230,3 +230,21 @@ if st.button("🔎 Rechercher sur SUPP.AI"):
 
     else:
         st.warning("Entrez un nom pour commencer.")
+
+st.divider()
+st.subheader("🔬 Interactions détaillées SUPP.AI")
+
+if st.button("Voir les interactions de Ginkgo biloba"):
+    try:
+        url_interactions = "https://supp.ai/api/agent/C3531686/interactions?p=1"
+
+        with st.spinner("Récupération des interactions..."):
+            response = requests.get(url_interactions, timeout=20)
+            response.raise_for_status()
+            donnees_interactions = response.json()
+
+        st.success("Données récupérées !")
+        st.json(donnees_interactions)
+
+    except Exception as erreur:
+        st.error(f"Erreur : {erreur}")
