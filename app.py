@@ -317,6 +317,7 @@ if st.button("Voir les interactions de cette plante"):
                                 etudes = interaction.get("evidence", [])
 
                                 if etudes:
+                                    
                                     for numero_etude, etude in enumerate(
                                         etudes, start=1
                                     ):
@@ -356,71 +357,6 @@ if st.button("Voir les interactions de cette plante"):
                                                 "⚠️ Attention : cet article "
                                                 "est signalé comme rétracté."
                                             )
-
-                                        if article.get("pmid"):
-                                            st.write(
-                                                "**PMID :**",
-                                                article["pmid"]
-                                            )
-
-                                        if article.get("doi"):
-                                            st.write(
-                                                "**DOI :**",
-                                                article["doi"]
-                                            )
-
-                                        for phrase in etude.get("sentences", []):
-                                            morceaux = phrase.get("spans", [])
-                                            texte = "".join(
-                                                m.get("text", "")
-                                                for m in morceaux
-                                            )
-
-                                            if texte.strip():
-                                                st.write(
-                                                    "**Extrait scientifique :**",
-                                                    texte
-                                                )
-
-                                        st.markdown("---")
-
-                                else:
-                                    st.info(
-                                        "Aucune étude détaillée disponible "
-                                        "pour cette interaction."
-                                    )
-
-
-                                                st.write(
-                                                    "**Titre :**",
-                                                    article.get("title", "Non précisé")
-                                                )
-                                                st.write(
-                                                    "**Revue :**",
-                                                    article.get("venue", "Non précisée")
-                                                )
-                                                st.write(
-                                                    "**Étude chez l'humain :**",
-                                                    "Oui" if article.get("human_study")
-                                                    else "Non ou non précisé"
-                                                )
-                                                st.write(
-                                                    "**Étude animale :**",
-                                                    "Oui" if article.get("animal_study")
-                                                    else "Non ou non précisé"
-                                                )
-                                                st.write(
-                                                    "**Étude clinique :**",
-                                                    "Oui" if article.get("clinical_study")
-                                                    else "Non ou non précisé"
-                                                )
-
-                                                if article.get("retraction"):
-                                                    st.error(
-                                                        "⚠️ Attention : cet article "
-                                                        "est signalé comme rétracté."
-                                                    )
-
 
                                         if article.get("pmid"):
                                             st.write(
