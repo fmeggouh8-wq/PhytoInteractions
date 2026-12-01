@@ -334,16 +334,25 @@ if st.button("Voir les interactions de cette plante"):
                                             "**Revue :**",
                                             article.get("venue", "Non précisée")
                                         )
-                                        st.write(
-                                            "**Étude chez l'humain :**",
-                                            "Oui" if article.get("human_study")
-                                            else "Non ou non précisé"
-                                        )
-                                        st.write(
-                                            "**Étude animale :**",
-                                            "Oui" if article.get("animal_study")
-                                            else "Non ou non précisé"
-                                        )
+                                        
+st.write(
+    "**Étude chez l'humain :**",
+    "Oui" if article.get("human_study") else "Non ou non précisé"
+)
+
+st.write(
+    "**Étude animale :**",
+    "Oui" if article.get("animal_study") else "Non ou non précisé"
+)
+
+st.write(
+    "**Étude clinique :**",
+    "Oui" if article.get("clinical_study") else "Non ou non précisé"
+)
+
+if article.get("retraction"):
+    st.error("⚠️ Attention : cet article est signalé comme rétracté.")
+
 
                                         if article.get("pmid"):
                                             st.write(
