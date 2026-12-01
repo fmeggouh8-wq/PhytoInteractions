@@ -243,8 +243,8 @@ if st.button("Voir les interactions de Ginkgo biloba"):
             response.raise_for_status()
             donnees_interactions = response.json()
 
-        st.success("Données récupérées !")
-       liste_interactions = donnees_interactions.get("interactions", [])
+ st.success("Données récupérées !")
+ liste_interactions = donnees_interactions.get("interactions", [])
 
 for numero, interaction in enumerate(liste_interactions, start=1):
 
