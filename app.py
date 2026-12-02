@@ -430,19 +430,52 @@ if st.button("Voir les interactions de cette plante"):
                                                 "est signalé comme rétracté."
                                             )
 
-                                        if article.get("pmid"):
+                                                                                if article.get("pmid"):
                                             pmid = article["pmid"]
+
                                             st.write("**PMID :**", pmid)
+
                                             st.markdown(
                                                 f"[🔗 Consulter l'article sur PubMed](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)"
                                             )
+
+                                            try:
+                                                reponse_pubmed = requests.get(
+                                                    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+                                                    params={
+                                                        "db": "pubmed",
+                                                        "id": pmid,
+                                                        "rettype": "abstract",
+                                                        "retmode": "text"
+                                                    },
+                                                    timeout=15
+                                                )
+
+                                                reponse_pubmed.raise_for_status()
+
+                                                resume_pubmed = reponse_pubmed.text.strip()
+
+                                                if resume_pubmed:
+                                                    st.write(
+                                                        "**Résumé scientifique PubMed :**"
+                                                    )
+                                                    st.write(resume_pubmed)
+                                                else:
+                                                    st.info(
+                                                        "Aucun résumé PubMed disponible."
+                                                    )
+
+                                            except requests.RequestException:
+                                                st.warning(
+                                                    "Impossible de récupérer "
+                                                    "le résumé PubMed pour le moment."
+                                                )
 
                                         if article.get("doi"):
                                             st.write(
                                                 "**DOI :**",
                                                 article["doi"]
                                             )
-
                                         for phrase in etude.get("sentences", []):
                                             morceaux = phrase.get("spans", [])
                                             texte = "".join(
