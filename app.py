@@ -347,33 +347,11 @@ if st.button("Voir les interactions de cette plante"):
                                             f"{article.get('year', 'Année inconnue')}"
                                         )
 
-                                        pmid = article.get("pmid")
-                                        resume_pubmed = ""
-
-                                        if pmid:
-                                            try:
-                                                reponse_pubmed = requests.get(
-                                                    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
-                                                    params={
-                                                        "db": "pubmed",
-                                                        "id": pmid,
-                                                        "rettype": "abstract",
-                                                        "retmode": "text"
-                                                    },
-                                                    timeout=15
-                                                )
-                                                reponse_pubmed.raise_for_status()
-                                                resume_pubmed = reponse_pubmed.text.strip()
-
-                                            except requests.RequestException as erreur:
-                                                st.warning(
-                                                    f"Erreur PubMed : {erreur}"
-                                                )
-                                                resume_pubmed = ""
+                                                                                pmid = article.get("pmid")
+                                        resume_pubmed = recuperer_resume_pubmed(pmid)
 
                                         texte_detection = article.get("title", "")
                                         texte_detection += " " + resume_pubmed
-
                                         for phrase in etude.get("sentences", []):
                                             morceaux = phrase.get("spans", [])
                                             texte_phrase = "".join(
