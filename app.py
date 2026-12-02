@@ -327,7 +327,7 @@ if st.button("Voir les interactions de cette plante"):
                                             f"{article.get('year', 'Année inconnue')}"
                                         )
 
-                                                                                pmid = article.get("pmid")
+                                pmid = article.get("pmid")
                                         resume_pubmed = ""
 
                                         if pmid:
