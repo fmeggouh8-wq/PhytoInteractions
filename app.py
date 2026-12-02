@@ -327,7 +327,31 @@ if st.button("Voir les interactions de cette plante"):
                                             f"{article.get('year', 'Année inconnue')}"
                                         )
 
+                                        
+                                        pmid = article.get("pmid")
+                                        resume_pubmed = ""
+
+                                        if pmid:
+                                            try:
+                                                reponse_pubmed = requests.get(
+                                                    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+                                                    params={
+                                                        "db": "pubmed",
+                                                        "id": pmid,
+                                                        "rettype": "abstract",
+                                                        "retmode": "text"
+                                                    },
+                                                    timeout=15
+                                                )
+                                                reponse_pubmed.raise_for_status()
+                                                resume_pubmed = reponse_pubmed.text.strip()
+
+                                            except requests.RequestException:
+                                                resume_pubmed = ""
+
                                         texte_detection = article.get("title", "")
+
+                                        texte_detection += " " + resume_pubmed
 
                                         for phrase in etude.get("sentences", []):
                                             morceaux = phrase.get("spans", [])
@@ -424,16 +448,13 @@ if st.button("Voir les interactions de cette plante"):
                                                 "Type d'étude : indéterminé "
                                                 "avec les informations disponibles."
                                             )
+
                                         if article.get("retraction"):
                                             st.error(
                                                 "⚠️ Attention : cet article "
                                                 "est signalé comme rétracté."
                                             )
 
-                                        if article.get("pmid"):
-                                            pmid = article["pmid"]
-
-                                            st.write("**PMID :**", pmid)
 
                                             st.markdown(
                                                 f"[🔗 Consulter l'article sur PubMed](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)"
