@@ -331,6 +331,8 @@ if st.button("Voir les interactions de cette plante"):
                                         pmid = article.get("pmid")
                                         resume_pubmed = ""
 
+                                        resume_pubmed = ""
+
                                         if pmid:
                                             try:
                                                 reponse_pubmed = requests.get(
@@ -347,9 +349,16 @@ if st.button("Voir les interactions de cette plante"):
                                                 resume_pubmed = reponse_pubmed.text.strip()
 
                                             except requests.RequestException:
+                                                st.warning(
+                                                    "Résumé PubMed indisponible "
+                                                    "pour cette étude."
+                                                )
                                                 resume_pubmed = ""
 
                                         texte_detection = article.get("title", "")
+
+                                        texte_detection += " " + resume_pubmed
+
 
                                         texte_detection += " " + resume_pubmed
 
