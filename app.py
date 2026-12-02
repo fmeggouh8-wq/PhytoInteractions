@@ -600,8 +600,7 @@ if st.button("Voir les interactions de cette plante"):
                                             animal = "Oui probable"
                                         else:
                                             animal = "Non détecté"
-                                            mot in texte_complet
-                                            for mot in mots_animaux
+                                            
                                         
 
                                         detection_humains = any(
