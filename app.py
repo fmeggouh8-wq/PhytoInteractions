@@ -166,7 +166,27 @@ for index, ligne in resultat.iterrows():
 # =====================================
 
 import requests
+@st.cache_data(ttl=86400, show_spinner=False)
+def recuperer_resume_pubmed(pmid):
+    if not pmid:
+        return ""
 
+    try:
+        reponse = requests.get(
+            "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+            params={
+                "db": "pubmed",
+                "id": pmid,
+                "rettype": "abstract",
+                "retmode": "text"
+            },
+            timeout=15
+        )
+        reponse.raise_for_status()
+        return reponse.text.strip()
+
+    except requests.RequestException:
+        return ""
 st.divider()
 st.header("🌐 Recherche scientifique en ligne")
 st.caption("Recherche dans la base de données SUPP.AI")
