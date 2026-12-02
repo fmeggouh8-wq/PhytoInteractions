@@ -403,51 +403,154 @@ if st.button("Voir les interactions de cette plante"):
                                             article.get("venue", "Non précisée")
                                         )
 
-                                        humain = article.get("human_study")
-                                        animal = article.get("animal_study")
-                                        clinique = article.get("clinical_study")
+                                        texte_resume = resume_pubmed.lower()
+
+                                        texte_complet = (
+                                            article.get("title", "")
+                                            + " "
+                                            + resume_pubmed
+                                            + " "
+                                            + " ".join(
+                                                "".join(
+                                                    m.get("text", "")
+                                                    for m in phrase.get("spans", [])
+                                                )
+                                                for phrase in etude.get("sentences", [])
+                                            )
+                                        ).lower()
+
+                                        mots_cellules = [
+                                            "in vitro",
+                                            "cell culture",
+                                            "cell cultures",
+                                            "cultured cells",
+                                            "cell line",
+                                            "cell lines",
+                                            "ecv304",
+                                            "hUVEC",
+                                            "endothelial cells",
+                                            "macrophages",
+                                            "isolated cells",
+                                            "primary cells",
+                                            "cellular model",
+                                            "culture cellulaire",
+                                            "cellules cultivées"
+                                        ]
+
+                                        mots_animaux = [
+                                            "rats",
+                                            "rat model",
+                                            "mice",
+                                            "mouse",
+                                            "mice model",
+                                            "rabbits",
+                                            "rabbit",
+                                            "dogs",
+                                            "dogs model",
+                                            "animals",
+                                            "animal model",
+                                            "in vivo rats",
+                                            "in vivo mice"
+                                        ]
+
+                                        mots_humains = [
+                                            "patients",
+                                            "patient",
+                                            "human subjects",
+                                            "healthy volunteers",
+                                            "human volunteers",
+                                            "clinical trial",
+                                            "clinical study",
+                                            "randomized controlled trial",
+                                            "participants",
+                                            "hospitalized patients"
+                                        ]
+
+                                        detection_cellules = any(
+                                            mot.lower() in texte_complet
+                                            for mot in mots_cellules
+                                        )
+
+                                        detection_animaux = any(
+                                            mot in texte_complet
+                                            for mot in mots_animaux
+                                        )
+
+                                        detection_humains = any(
+                                            mot in texte_complet
+                                            for mot in mots_humains
+                                        )
+
+                                        humain = (
+                                            "Non"
+                                            if detection_cellules and not detection_humains
+                                            else "Oui probable"
+                                            if detection_humains
+                                            else "Non renseigné"
+                                        )
+
+                                        animal = (
+                                            "Oui probable"
+                                            if detection_animaux
+                                            else "Non renseigné"
+                                        )
+
+                                        clinique = (
+                                            "Oui probable"
+                                            if any(
+                                                mot in texte_complet
+                                                for mot in [
+                                                    "clinical trial",
+                                                    "randomized controlled trial",
+                                                    "clinical study"
+                                                ]
+                                            )
+                                            else "Non renseigné"
+                                        )
 
                                         st.write(
                                             "**Étude chez l'humain :**",
-                                            "Oui" if humain is True
-                                            else "Non" if humain is False
-                                            else "Non renseigné"
+                                            humain
                                         )
 
                                         st.write(
                                             "**Étude animale :**",
-                                            "Oui" if animal is True
-                                            else "Non" if animal is False
-                                            else "Non renseigné"
+                                            animal
                                         )
 
                                         st.write(
                                             "**Étude clinique :**",
-                                            "Oui" if clinique is True
-                                            else "Non" if clinique is False
-                                            else "Non renseigné"
+                                            clinique
                                         )
 
-                                        if humain is True and animal is True:
+                                        if detection_cellules:
                                             st.info(
-                                                "Type d'étude : données humaines "
-                                                "et animales signalées."
+                                                "Type d'étude : présence d'indices "
+                                                "d'une expérience in vitro."
                                             )
-                                        elif humain is True:
+
+                                        if detection_animaux:
                                             st.info(
-                                                "Type d'étude : étude humaine "
-                                                "signalée."
+                                                "Type d'étude : présence d'indices "
+                                                "d'une expérimentation animale."
                                             )
-                                        elif animal is True:
+
+                                        if detection_humains:
                                             st.info(
-                                                "Type d'étude : étude animale "
-                                                "signalée."
+                                                "Type d'étude : présence d'indices "
+                                                "de recherche chez l'humain."
                                             )
-                                        else:
+
+                                        if not any([
+                                            detection_cellules,
+                                            detection_animaux,
+                                            detection_humains
+                                        ]):
                                             st.info(
                                                 "Type d'étude : indéterminé "
                                                 "avec les informations disponibles."
                                             )
+
 
                                         if article.get("retraction"):
                                             st.error(
