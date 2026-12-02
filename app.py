@@ -322,7 +322,7 @@ if st.button("Voir les interactions de cette plante"):
                                         etudes, start=1
                                     ):
                                         article = etude.get("paper", {})
-                                                                                st.markdown(
+                                        st.markdown(
                                             f"#### Étude {numero_etude} : "
                                             f"{article.get('year', 'Année inconnue')}"
                                         )
