@@ -496,22 +496,46 @@ if st.button("Voir les interactions de cette plante"):
                                             animal = "Oui — confirmé par le texte"
                                         elif detection_animaux_probable:
                                             animal = "Oui probable"
-                                        else:
-                                            animal = "Non détecté"
+                                        else:                                        mots_animaux_confirmes = [
+                                            "animal experiment",
+                                            "animal experiments",
+                                            "animal study",
+                                            "animal studies",
                                             "rats",
                                             "rat model",
                                             "mice",
                                             "mouse",
-                                            "mice model",
                                             "rabbits",
                                             "rabbit",
                                             "dogs",
-                                            "dogs model",
                                             "animals",
-                                            "animal model",
-                                            "in vivo rats",
-                                            "in vivo mice"
+                                            "animal model"
                                         ]
+
+                                        mots_animaux_probables = [
+                                            "in vivo rats",
+                                            "in vivo mice",
+                                            "animal testing",
+                                            "expérimentation animale",
+                                            "étude animale"
+                                        ]
+
+                                        detection_animaux_confirmee = any(
+                                            mot in texte_complet
+                                            for mot in mots_animaux_confirmes
+                                        )
+
+                                        detection_animaux_probable = any(
+                                            mot in texte_complet
+                                            for mot in mots_animaux_probables
+                                        )
+
+                                        if detection_animaux_confirmee:
+                                            animal = "Oui — confirmé par le texte"
+                                        elif detection_animaux_probable:
+                                            animal = "Oui probable"
+                                        else:
+                                            animal = "Non détecté"
 
                                         mots_humains = [
                                             "patients",
