@@ -578,7 +578,7 @@ if st.button("Voir les interactions de cette plante"):
                                             animal = "Non détecté"
                                             mot in texte_complet
                                             for mot in mots_animaux
-                                        )
+                                        
 
                                         detection_humains = any(
                                             mot in texte_complet
@@ -638,11 +638,7 @@ if st.button("Voir les interactions de cette plante"):
                                             animal = "Oui probable"
                                         else:
                                             animal = "Non détecté"
-                                            "Oui probable"
-                                            if detection_animaux
-                                            else "Non renseigné"
-                                        )
-
+                                            
                                         clinique = (
                                             "Oui probable"
                                             if any(
