@@ -330,7 +330,7 @@ if st.button("Voir les interactions de cette plante"):
                                 pmid = article.get("pmid")
                                         resume_pubmed = ""
 
-                                        if pmid:
+                                            if pmid:
                                             try:
                                                 reponse_pubmed = requests.get(
                                                     "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
