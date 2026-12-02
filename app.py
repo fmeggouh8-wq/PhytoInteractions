@@ -555,7 +555,7 @@ if st.button("Voir les interactions de cette plante"):
                                             for mot in mots_cellules
                                         )
 
-                                                                                mots_animaux_confirmes = [
+                                        mots_animaux_confirmes = [
                                             "animal experiment",
                                             "animal experiments",
                                             "animal study",
