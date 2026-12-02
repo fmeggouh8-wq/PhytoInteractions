@@ -362,16 +362,22 @@ if st.button("Voir les interactions de cette plante"):
 
                                         texte_detection = texte_detection.lower()
 
-                                        mots_in_vitro = [
+                                        mots_in_vitro_confirmes = [
                                             "in vitro",
+                                            "cytologic experiment",
+                                            "cytological experiment",
                                             "cell culture",
                                             "cell cultures",
                                             "cultured cells",
-                                            "endothelial cells",
-                                            "macrophages",
-                                            "ecv304",
                                             "cell line",
                                             "cell lines",
+                                            "huvec",
+                                            "ecv304"
+                                        ]
+
+                                        mots_in_vitro_probables = [
+                                            "endothelial cells",
+                                            "macrophages",
                                             "primary cells",
                                             "isolated cells",
                                             "cellular model",
@@ -381,17 +387,28 @@ if st.button("Voir les interactions de cette plante"):
                                             "cellules cultivées"
                                         ]
 
-                                        etude_in_vitro = any(
+                                        in_vitro_confirme = any(
                                             mot in texte_detection
-                                            for mot in mots_in_vitro
+                                            for mot in mots_in_vitro_confirmes
                                         )
+
+                                        in_vitro_probable = any(
+                                            mot in texte_detection
+                                            for mot in mots_in_vitro_probables
+                                        )
+
+                                        if in_vitro_confirme:
+                                            statut_in_vitro = "Oui — confirmé par le texte"
+                                        elif in_vitro_probable:
+                                            statut_in_vitro = "Probable"
+                                        else:
+                                            statut_in_vitro = "Non détectée"
 
                                         st.write(
                                             "**Étude in vitro :**",
-                                            "Probable" if etude_in_vitro
-                                            else "Non détectée"
+                                            statut_in_vitro
                                         )
-
+                                        
                                         st.write(
                                             "**Titre :**",
                                             article.get("title", "Non précisé")
