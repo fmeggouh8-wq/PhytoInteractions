@@ -496,7 +496,7 @@ if st.button("Voir les interactions de cette plante"):
                                             animal = "Oui — confirmé par le texte"
                                         elif detection_animaux_probable:
                                             animal = "Oui probable"
-                                        else:                                        mots_animaux_confirmes = [
+                                        else: mots_animaux_confirmes = [
                                             "animal experiment",
                                             "animal experiments",
                                             "animal study",
