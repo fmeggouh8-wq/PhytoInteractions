@@ -430,7 +430,7 @@ if st.button("Voir les interactions de cette plante"):
                                                 "est signalé comme rétracté."
                                             )
 
-                                                                                if article.get("pmid"):
+                                        if article.get("pmid"):
                                             pmid = article["pmid"]
 
                                             st.write("**PMID :**", pmid)
