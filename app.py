@@ -333,7 +333,30 @@ if st.button("Voir les interactions de cette plante"):
 
                                         resume_pubmed = ""
 
+                                        
+                                        resume_pubmed = ""
+
                                         if pmid:
+                                            try:
+                                                reponse_pubmed = requests.get(
+                                                    "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
+                                                    params={
+                                                        "db": "pubmed",
+                                                        "id": pmid,
+                                                        "rettype": "abstract",
+                                                        "retmode": "text"
+                                                    },
+                                                    timeout=15
+                                                )
+                                                reponse_pubmed.raise_for_status()
+                                                resume_pubmed = reponse_pubmed.text.strip()
+
+                                            except requests.RequestException as erreur:
+                                                st.warning(
+                                                    f"Erreur PubMed : {erreur}"
+                                                )
+                                                resume_pubmed = ""
+
                                             try:
                                                 reponse_pubmed = requests.get(
                                                     "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
