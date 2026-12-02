@@ -348,10 +348,9 @@ if st.button("Voir les interactions de cette plante"):
                                                 reponse_pubmed.raise_for_status()
                                                 resume_pubmed = reponse_pubmed.text.strip()
 
-                                            except requests.RequestException:
+                                        except requests.RequestException as erreur:
                                                 st.warning(
-                                                    "Résumé PubMed indisponible "
-                                                    "pour cette étude."
+                                                    f"Erreur PubMed : {erreur}"
                                                 )
                                                 resume_pubmed = ""
 
