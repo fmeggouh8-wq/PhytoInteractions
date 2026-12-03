@@ -490,7 +490,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "animal model",
                                             "animal models",
                                             "animal subjects"
-                                        ]
+                                        ]                                       
                                         mots_animaux_probables = [
                                             "in vivo rats",
                                             "in vivo mice",
@@ -499,14 +499,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "étude animale"
                                         ]
 
-                                        detection_animaux_confirmee = any(
-                                            mot in texte_complet
-                                            for mot in mots_animaux_confirmes
-                                        )
-
-                                        detection_animaux_probable = any(
-                                            mot in texte_complet
-                                                         detection_animaux_confirmee = (
+                                        detection_animaux_confirmee = (
                                             article.get("animal_study") is True
                                             or any(
                                                 mot in texte_complet
@@ -553,18 +546,12 @@ if st.button("Voir les interactions de cette plante"):
                                         elif detection_animaux_probable:
                                             animal = "Oui probable — indices textuels"
                                         else:
-                                            animal = "Non détecté"                           for mot in mots_animaux_probables
-                                        )
-
-                                        detection_animaux = (
-                                            detection_animaux_confirmee
-                                            or detection_animaux_probable
-                                        )
+                                            animal = "Non détecté"                                           
 
                                         if detection_animaux_confirmee:
-                                            animal = "Oui — confirmé par le texte"
+                                            animal = "Oui — confirmé par SUPP.AI ou le texte"
                                         elif detection_animaux_probable:
-                                            animal = "Oui probable"
+                                            animal = "Oui probable — indices textuels"
                                         else:
                                             animal = "Non détecté"
 
