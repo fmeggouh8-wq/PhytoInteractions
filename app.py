@@ -481,17 +481,16 @@ if st.button("Voir les interactions de cette plante"):
                                             "animal experiments",
                                             "animal study",
                                             "animal studies",
-                                            "rats",
+                                            "in vivo animal",
+                                            "in vivo animals",
                                             "rat model",
-                                            "mice",
-                                            "mouse",
-                                            "rabbits",
-                                            "rabbit",
-                                            "dogs",
-                                            "animals",
-                                            "animal model"
+                                            "mouse model",
+                                            "mice model",
+                                            "rabbit model",
+                                            "animal model",
+                                            "animal models",
+                                            "animal subjects"
                                         ]
-
                                         mots_animaux_probables = [
                                             "in vivo rats",
                                             "in vivo mice",
@@ -531,13 +530,28 @@ if st.button("Voir les interactions de cette plante"):
                                             "clinical trial",
                                             "clinical study",
                                             "randomized controlled trial",
+                                            "randomised controlled trial",
                                             "participants",
                                             "hospitalized patients"
                                         ]
 
-                                        detection_cellules = any(
-                                            mot.lower() in texte_complet
-                                            for mot in mots_cellules
+                                        detection_cellules_humaines = any(
+                                            mot in texte_complet
+                                            for mot in mots_cellules_humaines
+                                        )
+
+                                        detection_cellules_animales = any(
+                                            mot in texte_complet
+                                            for mot in mots_cellules_animales
+                                        )
+
+                                        detection_cellules = (
+                                            detection_cellules_humaines
+                                            or detection_cellules_animales
+                                            or any(
+                                                mot in texte_complet
+                                                for mot in mots_cellules
+                                            )
                                         )
 
                                         detection_humains = any(
@@ -545,13 +559,12 @@ if st.button("Voir les interactions de cette plante"):
                                             for mot in mots_humains
                                         )
 
-                                        humain = (
-                                            "Non"
-                                            if detection_cellules and not detection_humains
-                                            else "Oui probable"
-                                            if detection_humains
-                                            else "Non renseigné"
-                                        )
+                                        if detection_humains:
+                                            humain = "Oui probable — participants humains"
+                                        elif detection_cellules_humaines:
+                                            humain = "Non — cellules humaines in vitro uniquement"
+                                        else:
+                                            humain = "Non détecté"
                                         if article.get("clinical_study") is True:
                                             clinique = "Oui — indiqué par SUPP.AI"
 
