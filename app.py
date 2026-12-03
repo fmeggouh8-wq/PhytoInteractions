@@ -565,10 +565,13 @@ if st.button("Voir les interactions de cette plante"):
                                             "clinical study",
                                             "randomized controlled trial",
                                             "randomised controlled trial",
-                                            "participants",
+                                            "human participants",
+                                            "study participants",
+                                            "patients with",
+                                            "healthy subjects",
+                                            "individuals enrolled",
                                             "hospitalized patients"
                                         ]
-
                                         detection_cellules_humaines = any(
                                             mot in texte_complet
                                             for mot in mots_cellules_humaines
