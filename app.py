@@ -506,7 +506,54 @@ if st.button("Voir les interactions de cette plante"):
 
                                         detection_animaux_probable = any(
                                             mot in texte_complet
-                                            for mot in mots_animaux_probables
+                                                         detection_animaux_confirmee = (
+                                            article.get("animal_study") is True
+                                            or any(
+                                                mot in texte_complet
+                                                for mot in mots_animaux_confirmes
+                                            )
+                                        )
+
+                                        mots_animaux_contextuels = [
+                                            "laboratory animals",
+                                            "animals were exposed",
+                                            "animals were treated",
+                                            "animals were divided",
+                                            "rats were exposed",
+                                            "rats were treated",
+                                            "rats were randomly divided",
+                                            "in rats",
+                                            "in mice",
+                                            "male rats",
+                                            "female rats",
+                                            "senile rats",
+                                            "aged rats",
+                                            "hairless mice",
+                                            "mice skin",
+                                            "male lewis rats",
+                                            "rats with",
+                                            "rats against"
+                                        ]
+
+                                        detection_animaux_probable = any(
+                                            mot in texte_complet
+                                            for mot in (
+                                                mots_animaux_probables
+                                                + mots_animaux_contextuels
+                                            )
+                                        )
+
+                                        detection_animaux = (
+                                            detection_animaux_confirmee
+                                            or detection_animaux_probable
+                                        )
+
+                                        if detection_animaux_confirmee:
+                                            animal = "Oui — confirmé par SUPP.AI ou le texte"
+                                        elif detection_animaux_probable:
+                                            animal = "Oui probable — indices textuels"
+                                        else:
+                                            animal = "Non détecté"                           for mot in mots_animaux_probables
                                         )
 
                                         detection_animaux = (
@@ -561,6 +608,8 @@ if st.button("Voir les interactions de cette plante"):
 
                                         if detection_humains:
                                             humain = "Oui probable — participants humains"
+                                        elif detection_cellules_humaines and detection_animaux:
+                                            humain = "Non — cellules humaines in vitro et étude animale"
                                         elif detection_cellules_humaines:
                                             humain = "Non — cellules humaines in vitro uniquement"
                                         else:
