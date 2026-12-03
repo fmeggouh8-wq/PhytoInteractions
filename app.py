@@ -555,54 +555,6 @@ if st.button("Voir les interactions de cette plante"):
                                             for mot in mots_cellules
                                         )
 
-                                        mots_animaux_confirmes = [
-                                            "animal experiment",
-                                            "animal experiments",
-                                            "animal study",
-                                            "animal studies",
-                                            "rats",
-                                            "rat model",
-                                            "mice",
-                                            "mouse",
-                                            "rabbits",
-                                            "rabbit",
-                                            "dogs",
-                                            "animals",
-                                            "animal model"
-                                        ]
-
-                                        mots_animaux_probables = [
-                                            "in vivo rats",
-                                            "in vivo mice",
-                                            "animal testing",
-                                            "expérimentation animale",
-                                            "étude animale"
-                                        ]
-
-                                        detection_animaux_confirmee = any(
-                                            mot in texte_complet
-                                            for mot in mots_animaux_confirmes
-                                        )
-
-                                        detection_animaux_probable = any(
-                                            mot in texte_complet
-                                            for mot in mots_animaux_probables
-                                        )
-
-                                        detection_animaux = (
-                                            detection_animaux_confirmee
-                                            or detection_animaux_probable
-                                        )
-
-                                        if detection_animaux_confirmee:
-                                            animal = "Oui — confirmé par le texte"
-                                        elif detection_animaux_probable:
-                                            animal = "Oui probable"
-                                        else:
-                                            animal = "Non détecté"
-                                            
-                                        
-
                                         detection_humains = any(
                                             mot in texte_complet
                                             for mot in mots_humains
@@ -662,18 +614,24 @@ if st.button("Voir les interactions de cette plante"):
                                         else:
                                             animal = "Non détecté"
                                             
-                                        clinique = (
-                                            "Oui probable"
-                                            if any(
-                                                mot in texte_complet
-                                                for mot in [
-                                                    "clinical trial",
-                                                    "randomized controlled trial",
-                                                    "clinical study"
-                                                ]
-                                            )
-                                            else "Non renseigné"
-                                        )
+
+                                        if article.get("clinical_study") is True:
+                                            clinique = "Oui — indiqué par SUPP.AI"
+
+                                        elif any(
+                                            mot in texte_complet
+                                            for mot in [
+                                                "clinical trial",
+                                                "randomized controlled trial",
+                                                "randomised controlled trial",
+                                                "clinical study"
+                                            ]
+                                        ):
+                                            clinique = "Oui probable — indice textuel"
+
+                                        else:
+                                            clinique = "Non renseigné"
+
 
                                         st.write(
                                             "**Étude chez l'humain :**",
