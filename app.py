@@ -456,137 +456,25 @@ if st.button("Voir les interactions de cette plante"):
                                             "culture cellulaire",
                                             "cellules cultivees"
                                         ]
-mots_cellules_humaines = [
-    "huvec",
-    "human umbilical vein endothelial cells",
-    "human endothelial cells",
-    "human cell line",
-    "human cell lines",
-    "ecv304"
-]
+                                        mots_cellules_humaines = [
+                                            "huvec",
+                                            "human umbilical vein endothelial cells",
+                                            "human endothelial cells",
+                                            "human cell line",
+                                            "human cell lines",
+                                            "ecv304"
+                                        ]
 
-mots_cellules_animales = [
-    "rat endothelial cells",
-    "mouse macrophages",
-    "murine macrophages",
-    "rat macrophages",
-    "mouse cell line",
-    "murine cell line",
-    "primary rat cells",
-    "primary mouse cells"
-]
-
-mots_animaux_confirmes = [
-    "animal experiment",
-    "animal experiments",
-    "animal study",
-    "animal studies",
-    "rats",
-    "rat model",
-    "mice",
-    "mouse",
-    "rabbits",
-    "rabbit",
-    "dogs",
-    "animals",
-    "animal model"
-]
-
-mots_animaux_probables = [
-    "in vivo rats",
-    "in vivo mice",
-    "animal testing",
-    "experimentation animale",
-    "etude animale"
-]
-
-mots_humains = [
-    "patients",
-    "patient",
-    "human subjects",
-    "healthy volunteers",
-    "human volunteers",
-    "clinical trial",
-    "clinical study",
-    "randomized controlled trial",
-    "randomised controlled trial",
-    "participants",
-    "hospitalized patients",
-    "study participants"
-]
-
-texte_normalise = texte_complet.lower()
-
-# Détection des expériences cellulaires
-detection_cellules = any(
-    mot in texte_normalise
-    for mot in mots_cellules
-)
-
-detection_cellules_humaines = any(
-    mot in texte_normalise
-    for mot in mots_cellules_humaines
-)
-
-detection_cellules_animales = any(
-    mot in texte_normalise
-    for mot in mots_cellules_animales
-)
-
-# Détection animale
-detection_animaux_confirmee = (
-    article.get("animal_study") is True
-    or any(
-        mot in texte_normalise
-        for mot in mots_animaux_confirmes
-    )
-)
-
-detection_animaux_probable = any(
-    mot in texte_normalise
-    for mot in mots_animaux_probables
-)
-
-detection_animaux = (
-    detection_animaux_confirmee
-    or detection_animaux_probable
-)
-
-if detection_animaux_confirmee:
-    animal = "Oui — confirmé"
-elif detection_animaux_probable:
-    animal = "Oui probable"
-else:
-    animal = "Non renseigné"
-
-# Détection des études chez les participants humains
-detection_humains = any(
-    mot in texte_normalise
-    for mot in mots_humains
-)
-
-if detection_humains:
-    humain = "Oui probable"
-else:
-    humain = "Non détecté"
-
-# Détection des études cliniques
-if article.get("clinical_study"):
-    clinique = "Oui — indiqué par SUPP.AI"
-
-elif any(
-    mot in texte_normalise
-    for mot in [
-        "clinical trial",
-        "randomized controlled trial",
-        "randomised controlled trial",
-        "clinical study"
-    ]
-):
-    clinique = "Oui probable — indice textuel"
-
-else:
-    clinique = "Non renseigné"
+                                        mots_cellules_animales = [
+                                            "rat endothelial cells",
+                                            "mouse macrophages",
+                                            "murine macrophages",
+                                            "rat macrophages",
+                                            "mouse cell line",
+                                            "murine cell line",
+                                            "primary rat cells",
+                                            "primary mouse cells"
+                                        ]
                                           
                                         mots_animaux_confirmes = [
                                             "animal experiment",
