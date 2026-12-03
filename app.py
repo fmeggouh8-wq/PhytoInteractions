@@ -435,28 +435,27 @@ if st.button("Voir les interactions de cette plante"):
                                             )
                                         ).lower()
 
-                                    # =====================================
-                                    # CLASSIFICATION DES TYPES D'ETUDES
-                                    # =====================================
+                                        # =====================================
+                                        # CLASSIFICATION DES TYPES D'ETUDES
+                                        # =====================================
 
-mots_cellules = [
-    "in vitro",
-    "cell culture",
-    "cell cultures",
-    "cultured cells",
-    "cell line",
-    "cell lines",
-    "ecv304",
-    "huvec",
-    "endothelial cells",
-    "macrophages",
-    "isolated cells",
-    "primary cells",
-    "cellular model",
-    "culture cellulaire",
-    "cellules cultivees"
-]
-
+                                        mots_cellules = [
+                                            "in vitro",
+                                            "cell culture",
+                                            "cell cultures",
+                                            "cultured cells",
+                                            "cell line",
+                                            "cell lines",
+                                            "ecv304",
+                                            "huvec",
+                                            "endothelial cells",
+                                            "macrophages",
+                                            "isolated cells",
+                                            "primary cells",
+                                            "cellular model",
+                                            "culture cellulaire",
+                                            "cellules cultivees"
+                                        ]
 mots_cellules_humaines = [
     "huvec",
     "human umbilical vein endothelial cells",
