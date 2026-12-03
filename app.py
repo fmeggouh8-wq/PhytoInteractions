@@ -437,7 +437,7 @@ if st.button("Voir les interactions de cette plante"):
 
                                     # =====================================
                                     # CLASSIFICATION DES TYPES D'ETUDES
-                                     =====================================
+                                    # =====================================
 
 mots_cellules = [
     "in vitro",
