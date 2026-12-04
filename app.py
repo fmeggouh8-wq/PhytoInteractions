@@ -183,9 +183,18 @@ def recuperer_resume_pubmed(pmid):
             timeout=15
         )
         reponse.raise_for_status()
+        if not reponse.text.strip():
+            st.warning(
+                f"PubMed a renvoyé un résumé vide pour le PMID {pmid}"
+            )
+
+        return reponse.text.strip()
         return reponse.text.strip()
 
-    except requests.RequestException:
+    except requests.RequestException as erreur:
+        st.warning(
+            f"Erreur PubMed pour PMID {pmid} : {erreur}"
+        )
         return ""
 st.divider()
 st.header("🌐 Recherche scientifique en ligne")
