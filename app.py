@@ -381,12 +381,11 @@ if st.button("Voir les interactions de cette plante"):
                                             "cell line",
                                             "cell lines",
                                             "huvec",
-                                            "ecv304"
+                                            "ecv304",
+                                            "raw 264.7"
                                         ]
 
                                         mots_in_vitro_probables = [
-                                            "endothelial cells",
-                                            "macrophages",
                                             "primary cells",
                                             "isolated cells",
                                             "cellular model",
@@ -457,8 +456,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "cell lines",
                                             "ecv304",
                                             "huvec",
-                                            "endothelial cells",
-                                            "macrophages",
+                                            "raw 264.7",
                                             "isolated cells",
                                             "primary cells",
                                             "cellular model",
@@ -475,6 +473,7 @@ if st.button("Voir les interactions de cette plante"):
                                         ]
 
                                         mots_cellules_animales = [
+                                            "raw 264.7",
                                             "rat endothelial cells",
                                             "mouse macrophages",
                                             "murine macrophages",
@@ -549,14 +548,7 @@ if st.button("Voir les interactions de cette plante"):
                                             detection_animaux_confirmee
                                             or detection_animaux_probable
                                         )
-
-                                        if detection_animaux_confirmee:
-                                            animal = "Oui — confirmé par SUPP.AI ou le texte"
-                                        elif detection_animaux_probable:
-                                            animal = "Oui probable — indices textuels"
-                                        else:
-                                            animal = "Non détecté"                                           
-
+                                        
                                         if detection_animaux_confirmee:
                                             animal = "Oui — confirmé par SUPP.AI ou le texte"
                                         elif detection_animaux_probable:
