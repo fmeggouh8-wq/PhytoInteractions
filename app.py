@@ -359,10 +359,6 @@ if st.button("Voir les interactions de cette plante"):
                                         pmid = article.get("pmid")
                                         resume_pubmed = recuperer_resume_pubmed(pmid)
 
-                                        if str(pmid) == "11518563":
-                                            st.write("TEST PMID :", pmid)
-                                            st.write("TEST Résumé PubMed :", resume_pubmed[:1000])
-
                                         texte_detection = article.get("title", "")
                                         texte_detection += " " + resume_pubmed
                                         for phrase in etude.get("sentences", []):
