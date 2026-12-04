@@ -379,10 +379,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "cell cultures",
                                             "cultured cells",
                                             "cell line",
-                                            "cell lines",
-                                            "huvec",
-                                            "ecv304",
-                                            "raw 264.7"
+                                            "cell lines"
                                         ]
 
                                         mots_in_vitro_probables = [
@@ -392,9 +389,11 @@ if st.button("Voir les interactions de cette plante"):
                                             "culture cellulaire",
                                             "cultures cellulaires",
                                             "cellules endothéliales",
-                                            "cellules cultivées"
+                                            "cellules cultivées",
+                                            "huvec",
+                                            "ecv304",
+                                            "raw 264.7"
                                         ]
-
                                         in_vitro_confirme = any(
                                             mot in texte_detection
                                             for mot in mots_in_vitro_confirmes
