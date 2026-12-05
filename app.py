@@ -171,6 +171,7 @@ def recuperer_resume_pubmed(pmid):
     if not pmid:
         return ""
 
+    # Première tentative : PubMed
     try:
         reponse = requests.get(
             "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi",
@@ -185,17 +186,47 @@ def recuperer_resume_pubmed(pmid):
         reponse.raise_for_status()
         resume = reponse.text.strip()
 
-        if not resume:
-            st.warning(
-                f"PubMed a renvoyé un résumé vide pour le PMID {pmid}"
-            )
-            return ""
+        if resume:
+            return resume
 
-        return resume
-        
-    except requests.RequestException as erreur:
+    except requests.RequestException:
+        pass
+
+    # Deuxième tentative : Europe PMC
+    try:
+        reponse = requests.get(
+            "https://www.ebi.ac.uk/europepmc/webservices/rest/search",
+            params={
+                "query": f"EXT_ID:{pmid} AND SRC:MED",
+                "format": "json",
+                "resultType": "core",
+                "pageSize": 1
+            },
+            timeout=15
+        )
+        reponse.raise_for_status()
+
+        resultats = reponse.json().get(
+            "resultList", {}
+        ).get("result", [])
+
+        if resultats:
+            resume = resultats[0].get(
+                "abstractText", ""
+            ).strip()
+
+            if resume:
+                return resume
+
         st.warning(
-            f"Erreur PubMed pour PMID {pmid} : {erreur}"
+            f"Aucun résumé trouvé pour le PMID {pmid}"
+        )
+        return ""
+
+    except (requests.RequestException, ValueError) as erreur:
+        st.warning(
+            f"Erreur de récupération du résumé pour "
+            f"le PMID {pmid} : {erreur}"
         )
         return ""
 st.divider()
