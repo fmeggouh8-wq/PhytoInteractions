@@ -388,7 +388,6 @@ if st.button("Voir les interactions de cette plante"):
 
                                         mots_in_vitro_probables = [
                                             "primary cells",
-                                            "isolated cells",
                                             "cellular model",
                                             "culture cellulaire",
                                             "cultures cellulaires",
@@ -398,9 +397,31 @@ if st.button("Voir les interactions de cette plante"):
                                             "ecv304",
                                             "raw 264.7"
                                         ]
+
+                                        mots_ex_vivo_confirmes = [
+                                            "bronchoalveolar lavage",
+                                            "alveolar macrophages were harvested",
+                                            "isolated macrophages",
+                                            "isolated cells",
+                                            "harvested cells",
+                                            "excised tissue",
+                                            "isolated tissue"
+                                        ]
+
+                                        ex_vivo_confirme = any(
+                                            mot in texte_detection
+                                            for mot in mots_ex_vivo_confirmes
+                                        )
+
                                         in_vitro_confirme = any(
                                             mot in texte_detection
                                             for mot in mots_in_vitro_confirmes
+                                        )
+
+                                        in_vitro_probable = any(
+                                            mot in texte_detection
+                                            for mot in mots_in_vitro_probables
+                                        )
                                         )
 
                                         in_vitro_probable = any(
@@ -421,6 +442,17 @@ if st.button("Voir les interactions de cette plante"):
                                             "**Étude in vitro :**",
                                             statut_in_vitro
                                         )
+                                          if ex_vivo_confirme:
+                                            statut_ex_vivo = "Oui — indices d'une étude ex vivo"
+                                        elif not resume_pubmed_disponible:
+                                            statut_ex_vivo = "À vérifier — résumé PubMed indisponible"
+                                        else:
+                                            statut_ex_vivo = "Non détectée"
+
+                                        st.write(
+                                            "**Étude ex vivo :**",
+                                            statut_ex_vivo
+                                        )  
                                         
                                         st.write(
                                             "**Titre :**",
@@ -631,7 +663,6 @@ if st.button("Voir les interactions de cette plante"):
                                         else:
                                             clinique = "Non renseigné"
 
-
                                         st.write(
                                             "**Étude chez l'humain :**",
                                             humain
@@ -645,6 +676,10 @@ if st.button("Voir les interactions de cette plante"):
                                         st.write(
                                             "**Étude clinique :**",
                                             clinique
+                                        )
+                                        st.write(
+                                            "**Étude ex vivo :**",
+                                            statut_ex_vivo
                                         )
                                         if not resume_pubmed_disponible:
                                             st.warning(
