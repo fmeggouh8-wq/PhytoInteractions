@@ -436,7 +436,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "**Étude in vitro :**",
                                             statut_in_vitro
                                         )
-                                          if ex_vivo_confirme:
+                                        if ex_vivo_confirme:
                                             statut_ex_vivo = "Oui — indices d'une étude ex vivo"
                                         elif not resume_pubmed_disponible:
                                             statut_ex_vivo = "À vérifier — résumé PubMed indisponible"
