@@ -519,7 +519,8 @@ if st.button("Voir les interactions de cette plante"):
                                             "primary cells",
                                             "cellular model",
                                             "culture cellulaire",
-                                            "cellules cultivees"
+                                            "cellules cultivees",
+                                            "c6 glioma cells",
                                         ]
                                         mots_cellules_humaines = [
                                             "huvec",
