@@ -570,8 +570,9 @@ if st.button("Voir les interactions de cette plante"):
                                         ]
 
                                         motifs_modele_cellulaire_animal = [
-                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b.{0,60}\b(?:cells?|cell lines?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
-                                            r"\b(?:cells?|cell lines?|stem cells?|macrophages?|neurons?|fibroblasts?)\b.{0,60}\b(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b"
+                                            r"\bcultured\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
+                                            r"\b(?:isolated|dissociated|harvested)\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
+                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b"
                                         ]
 
                                         modele_cellulaire_animal = any(
