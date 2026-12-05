@@ -567,11 +567,24 @@ if st.button("Voir les interactions de cette plante"):
                                             "étude animale"
                                         ]
 
+                                        mots_cellules_animales_isolees = [
+                                            "isolated mouse cochlear nscs",
+                                            "isolated mouse cochlear neural stem cells"
+                                        ]
+
+                                        modele_cellulaire_animal_isole = any(
+                                            mot in texte_complet
+                                            for mot in mots_cellules_animales_isolees
+                                        )
+
                                         detection_animaux_confirmee = (
-                                            article.get("animal_study") is True
-                                            or any(
+                                            any(
                                                 mot in texte_complet
                                                 for mot in mots_animaux_confirmes
+                                            )
+                                            or (
+                                                article.get("animal_study") is True
+                                                and not modele_cellulaire_animal_isole
                                             )
                                         )
 
