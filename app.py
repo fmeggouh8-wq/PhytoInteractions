@@ -360,7 +360,9 @@ if st.button("Voir les interactions de cette plante"):
 
                                         pmid = article.get("pmid")
                                         resume_pubmed = recuperer_resume_pubmed(pmid)
-
+                                        resume_pubmed_disponible = bool(
+                                            resume_pubmed.strip()
+                                        )
                                         texte_detection = article.get("title", "")
                                         texte_detection += " " + resume_pubmed
                                         for phrase in etude.get("sentences", []):
