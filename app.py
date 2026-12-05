@@ -1,7 +1,8 @@
 
 import streamlit as st
 import pandas as pd
-
+import re
+import requests
 st.set_page_config(
     page_title="PhytoInteractions",
     page_icon="🌿",
@@ -405,56 +406,60 @@ if st.button("Voir les interactions de cette plante"):
                                             texte_detection += " " + texte_phrase
 
                                         texte_detection = texte_detection.lower()
-
-                                        mots_in_vitro_confirmes = [
-                                            "in vitro",
-                                            "cytologic experiment",
-                                            "cytological experiment",
-                                            "cell culture",
-                                            "cell cultures",
-                                            "cultured cells",
-                                            "cell line",
-                                            "cell lines",
-                                            "c6 glioma cells",
-                                            "isolated mouse cochlear nscs",
+                                        
+                                        motifs_in_vitro_confirmes = [
+                                            r"\bin vitro\b",
+                                            r"\bcytologic(?:al)? experiment\b",
+                                            r"\bcell cultures?\b",
+                                            r"\bcultured cells?\b",
+                                            r"\bcells? (?:were|are) cultured\b",
+                                            r"\bcell lines?\b",
+                                            r"\bestablished cell lines?\b",
+                                            r"\bimmortalized cell lines?\b",
+                                            r"\bimmortalised cell lines?\b",
+                                            r"\bprimary cell cultures?\b",
+                                            r"\bcultures? cellulaires?\b",
+                                            r"\bcellules cultivées\b"
                                         ]
 
-                                        mots_in_vitro_probables = [
-                                            "primary cells",
-                                            "cellular model",
-                                            "culture cellulaire",
-                                            "cultures cellulaires",
-                                            "cellules endothéliales",
-                                            "cellules cultivées",
-                                            "huvec",
-                                            "ecv304",
-                                            "raw 264.7"
+                                        motifs_in_vitro_probables = [
+                                            r"\bprimary cells?\b",
+                                            r"\bcellular model\b",
+                                            r"\bcell-based assays?\b",
+                                            r"\bmodèle cellulaire\b",
+                                            r"\bcellules primaires\b"
                                         ]
 
-                                        mots_ex_vivo_confirmes = [
-                                            "bronchoalveolar lavage",
-                                            "alveolar macrophages were harvested",
-                                            "isolated macrophages",
-                                            "isolated cells",
-                                            "harvested cells",
-                                            "excised tissue",
-                                            "isolated tissue",
-                                            "isolated mouse cochlear nscs",
+                                        motifs_ex_vivo_confirmes = [
+                                            r"\bex[\s-]?vivo\b"
                                         ]
 
-                                        ex_vivo_confirme = any(
-                                            mot in texte_detection
-                                            for mot in mots_ex_vivo_confirmes
-                                        )
+                                        motifs_ex_vivo_indices = [
+                                            r"\b(?:freshly\s+)?isolated\s+(?:[\w-]+\s+){0,4}(?:cells?|macrophages?|neurons?|stem cells?)\b",
+                                            r"\b(?:cells?|macrophages?|neurons?|stem cells?)\s+(?:were\s+)?(?:isolated|harvested|collected|obtained)\b",
+                                            r"\b(?:harvested|collected)\s+(?:[\w-]+\s+){0,4}(?:cells?|macrophages?|neurons?|stem cells?)\b",
+                                            r"\b(?:excised|isolated)\s+(?:[\w-]+\s+){0,3}tissues?\b",
+                                            r"\b(?:tissues?|organs?)\s+(?:were\s+)?(?:excised|harvested|collected)\b"
+                                        ]
 
                                         in_vitro_confirme = any(
-                                            mot in texte_detection
-                                            for mot in mots_in_vitro_confirmes
+                                            re.search(motif, texte_detection)
+                                            for motif in motifs_in_vitro_confirmes
                                         )
 
                                         in_vitro_probable = any(
-                                            mot in texte_detection
-                                            for mot in mots_in_vitro_probables
+                                            re.search(motif, texte_detection)
+                                            for motif in motifs_in_vitro_probables
+                                        )
+
+                                        ex_vivo_confirme = any(
+                                            re.search(motif, texte_detection)
+                                            for motif in motifs_ex_vivo_confirmes
+                                        )
+
+                                        ex_vivo_probable = any(
+                                            re.search(motif, texte_detection)
+                                            for motif in motifs_ex_vivo_indices
                                         )
 
                                         if in_vitro_confirme:
@@ -470,7 +475,10 @@ if st.button("Voir les interactions de cette plante"):
                                             "**Étude in vitro :**",
                                             statut_in_vitro
                                         )
+
                                         if ex_vivo_confirme:
+                                            statut_ex_vivo = "Oui — confirmé par le texte"
+                                        elif ex_vivo_probable:
                                             statut_ex_vivo = "Oui — indices d'une étude ex vivo"
                                         elif not resume_pubmed_disponible:
                                             statut_ex_vivo = "À vérifier — résumé PubMed indisponible"
@@ -662,12 +670,10 @@ if st.button("Voir les interactions de cette plante"):
                                         )
 
                                         detection_cellules = (
-                                            detection_cellules_humaines
-                                            or detection_cellules_animales
-                                            or any(
-                                                mot in texte_complet
-                                                for mot in mots_cellules
-                                            )
+                                            in_vitro_confirme
+                                            or in_vitro_probable
+                                            or ex_vivo_confirme
+                                            or ex_vivo_probable
                                         )
 
                                         detection_humains = any(
@@ -726,10 +732,27 @@ if st.button("Voir les interactions de cette plante"):
                                                 "les classifications peuvent être "
                                                 "incomplètes."
                                             )
-                                        if detection_cellules:
+
+                                        if in_vitro_confirme:
                                             st.info(
-                                                "Type d'étude : présence d'indices "
+                                                "Type d'étude : expérience "
+                                                "in vitro détectée."
+                                            )
+                                        elif in_vitro_probable:
+                                            st.info(
+                                                "Type d'étude : indices possibles "
                                                 "d'une expérience in vitro."
+                                            )
+
+                                        if ex_vivo_confirme:
+                                            st.info(
+                                                "Type d'étude : ex vivo indiqué "
+                                                "explicitement dans le texte."
+                                            )
+                                        elif ex_vivo_probable:
+                                            st.info(
+                                                "Type d'étude : indices d'une "
+                                                "étude ex vivo."
                                             )
 
                                         if detection_animaux:
@@ -745,7 +768,10 @@ if st.button("Voir les interactions de cette plante"):
                                             )
 
                                         if not any([
-                                            detection_cellules,
+                                            in_vitro_confirme,
+                                            in_vitro_probable,
+                                            ex_vivo_confirme,
+                                            ex_vivo_probable,
                                             detection_animaux,
                                             detection_humains
                                         ]):
@@ -753,7 +779,6 @@ if st.button("Voir les interactions de cette plante"):
                                                 "Type d'étude : indéterminé "
                                                 "avec les informations disponibles."
                                             )
-
 
                                         if article.get("retraction"):
                                             st.error(
