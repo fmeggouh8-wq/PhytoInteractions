@@ -542,7 +542,23 @@ if st.button("Voir les interactions de cette plante"):
                                             or ex_vivo_confirme
                                             or ex_vivo_probable
                                         )
-
+                                        mots_humains = [
+                                            "patients",
+                                            "patient",
+                                            "human subjects",
+                                            "healthy volunteers",
+                                            "human volunteers",
+                                            "clinical trial",
+                                            "clinical study",
+                                            "randomized controlled trial",
+                                            "randomised controlled trial",
+                                            "human participants",
+                                            "study participants",
+                                            "patients with",
+                                            "healthy subjects",
+                                            "individuals enrolled",
+                                            "hospitalized patients"
+                                        ]
                                         detection_humains = any(
                                             mot in texte_complet
                                             for mot in mots_humains
