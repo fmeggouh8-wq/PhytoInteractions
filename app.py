@@ -522,6 +522,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "animal studies",
                                             "in vivo animal",
                                             "in vivo animals",
+                                            "in the rat",
                                             "rat model",
                                             "mouse model",
                                             "mice model",
