@@ -415,7 +415,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "cultured cells",
                                             "cell line",
                                             "cell lines",
-                                            "cell lines",
+                                            "c6 glioma cells"
                                         ]
 
                                         mots_in_vitro_probables = [
