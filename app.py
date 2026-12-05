@@ -383,7 +383,8 @@ if st.button("Voir les interactions de cette plante"):
                                             "cell cultures",
                                             "cultured cells",
                                             "cell line",
-                                            "cell lines"
+                                            "cell lines",
+                                            "cell lines",
                                         ]
 
                                         mots_in_vitro_probables = [
