@@ -568,7 +568,7 @@ if st.button("Voir les interactions de cette plante"):
                                             r"\bin vivo\b.{0,100}\b(?:rats?|mice|rabbits?|animals?)\b",
                                             r"\b(?:rats?|mice|rabbits?|animals?)\b.{0,100}\bin vivo\b"
                                         ]
-
+                                            r"\b(?:micro)?injected\s+into\b.{0,80}\b(?:of|in)\s+(?:the\s+)?(?:rats?|mice|rabbits?|animals?)\b",
                                         motifs_modele_cellulaire_animal = [
                                             r"\bcultured\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
                                             r"\b(?:isolated|dissociated|harvested)\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
