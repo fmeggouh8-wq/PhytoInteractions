@@ -568,7 +568,7 @@ if st.button("Voir les interactions de cette plante"):
                                             r"\banimal studies?\b",
                                             r"\banimal models?\b",
                                             r"\b(?:rat|rats|mouse|mice|rabbit|rabbits)\s+models?\b",
-                                            r"\b(?:rats?|mice|rabbits?|animals?)\s+(?:were|was)\s+(?:randomly\s+)?(?:divided|assigned|treated|injected|exposed|fed|administered|sacrificed)\b",
+                                            r"\b(?:[\w-]+\s+){0,5}(?:rats?|mice|rabbits?|animals?)\s+(?:(?:were|was)\s+)?(?:randomly\s+)?(?:divided|assigned|treated|injected|exposed|fed|administered|sacrificed|underwent)\b",
                                             r"\b(?:induced|injected|administered|treated|exposed)\b.{0,80}\b(?:in|into)\s+(?:the\s+)?(?:rats?|mice|rabbits?|animals?)\b",
                                             r"\bin vivo\b.{0,100}\b(?:rats?|mice|rabbits?|animals?)\b",
                                             r"\b(?:rats?|mice|rabbits?|animals?)\b.{0,100}\bin vivo\b"
