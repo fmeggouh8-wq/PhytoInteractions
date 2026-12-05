@@ -412,6 +412,8 @@ if st.button("Voir les interactions de cette plante"):
                                             statut_in_vitro = "Oui — confirmé par le texte"
                                         elif in_vitro_probable:
                                             statut_in_vitro = "Probable"
+                                        elif not resume_pubmed_disponible:
+                                            statut_in_vitro = "À vérifier — résumé PubMed indisponible"
                                         else:
                                             statut_in_vitro = "Non détectée"
 
@@ -556,9 +558,11 @@ if st.button("Voir les interactions de cette plante"):
                                             animal = "Oui — confirmé par SUPP.AI ou le texte"
                                         elif detection_animaux_probable:
                                             animal = "Oui probable — indices textuels"
+                                        elif not resume_pubmed_disponible:
+                                            animal = "À vérifier — résumé PubMed indisponible"
                                         else:
                                             animal = "Non détecté"
-
+                                            
                                         mots_humains = [
                                             "patients",
                                             "patient",
@@ -606,6 +610,8 @@ if st.button("Voir les interactions de cette plante"):
                                             humain = "Non — cellules humaines in vitro et étude animale"
                                         elif detection_cellules_humaines:
                                             humain = "Non — cellules humaines in vitro uniquement"
+                                        elif not resume_pubmed_disponible:
+                                            humain = "À vérifier — résumé PubMed indisponible"
                                         else:
                                             humain = "Non détecté"
                                         if article.get("clinical_study") is True:
@@ -640,7 +646,12 @@ if st.button("Voir les interactions de cette plante"):
                                             "**Étude clinique :**",
                                             clinique
                                         )
-
+                                        if not resume_pubmed_disponible:
+                                            st.warning(
+                                                "Résumé PubMed indisponible : "
+                                                "les classifications peuvent être "
+                                                "incomplètes."
+                                            )
                                         if detection_cellules:
                                             st.info(
                                                 "Type d'étude : présence d'indices "
