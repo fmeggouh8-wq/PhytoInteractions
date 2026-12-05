@@ -422,12 +422,6 @@ if st.button("Voir les interactions de cette plante"):
                                             mot in texte_detection
                                             for mot in mots_in_vitro_probables
                                         )
-                                        )
-
-                                        in_vitro_probable = any(
-                                            mot in texte_detection
-                                            for mot in mots_in_vitro_probables
-                                        )
 
                                         if in_vitro_confirme:
                                             statut_in_vitro = "Oui — confirmé par le texte"
