@@ -408,26 +408,21 @@ if st.button("Voir les interactions de cette plante"):
                                         texte_detection = texte_detection.lower()
                                         
                                         motifs_in_vitro_confirmes = [
-                                            r"\bin vitro\b",
-                                            r"\bcytologic(?:al)? experiment\b",
-                                            r"\bcell cultures?\b",
-                                            r"\bcultured cells?\b",
-                                            r"\bcells? (?:were|are) cultured\b",
-                                            r"\bcell lines?\b",
-                                            r"\bestablished cell lines?\b",
-                                            r"\bimmortalized cell lines?\b",
-                                            r"\bimmortalised cell lines?\b",
-                                            r"\bprimary cell cultures?\b",
-                                            r"\bcultures? cellulaires?\b",
-                                            r"\bcellules cultivées\b"
+                                            r"\bin\s+vitro\b",
+                                            r"\bcell[-\s]?lines?\b",
+                                            r"\bcell[-\s]?cultures?\b",
+                                            r"\bcell[-\s]?free\s+(?:system|assay|experiment)\b",
+                                            r"\bcultured\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\b",
+                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\s+(?:were|are|was|is)\s+(?:cultured|incubated)\b",
+                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\s+(?:were|are|was|is)\s+(?:treated|exposed|stimulated)\b"
                                         ]
 
                                         motifs_in_vitro_probables = [
-                                            r"\bprimary cells?\b",
                                             r"\bcellular model\b",
                                             r"\bcell-based assays?\b",
-                                            r"\bmodèle cellulaire\b",
-                                            r"\bcellules primaires\b"
+                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?|stem cells?)\b.{0,180}\b(?:apopt\w*|cell death|viabilit\w*|cytotoxic\w*|proliferat\w*|oxidative stress|protein expression|gene expression|activation|release|production|fluorescence)\b",
+                                            r"\b(?:apopt\w*|cell death|viabilit\w*|cytotoxic\w*|proliferat\w*|oxidative stress|protein expression|gene expression|activation|release|production|fluorescence)\b.{0,180}\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?|stem cells?)\b",
+                                            r"\b(?:isolated|dissociated)\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|cardiomyocytes?|macrophages?|stem cells?|nscs?)\b"
                                         ]
 
                                         motifs_ex_vivo_confirmes = [
@@ -435,32 +430,31 @@ if st.button("Voir les interactions de cette plante"):
                                         ]
 
                                         motifs_ex_vivo_indices = [
-                                            r"\b(?:freshly\s+)?isolated\s+(?:[\w-]+\s+){0,4}(?:cells?|macrophages?|neurons?|stem cells?)\b",
-                                            r"\b(?:cells?|macrophages?|neurons?|stem cells?)\s+(?:were\s+)?(?:isolated|harvested|collected|obtained)\b",
-                                            r"\b(?:harvested|collected)\s+(?:[\w-]+\s+){0,4}(?:cells?|macrophages?|neurons?|stem cells?)\b",
-                                            r"\b(?:excised|isolated)\s+(?:[\w-]+\s+){0,3}tissues?\b",
+                                            r"\b(?:freshly\s+)?(?:isolated|dissociated|harvested)\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|macrophages?|cardiomyocytes?|fibroblasts?|stem cells?|nscs?|tissues?|organs?)\b",
+                                            r"\b(?:cells?|neurons?|macrophages?|cardiomyocytes?|fibroblasts?|stem cells?|nscs?|tissues?|organs?)\s+(?:were\s+)?(?:isolated|dissociated|harvested|excised)\b",
                                             r"\b(?:tissues?|organs?)\s+(?:were\s+)?(?:excised|harvested|collected)\b"
                                         ]
 
                                         in_vitro_confirme = any(
-                                            re.search(motif, texte_detection)
+                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
                                             for motif in motifs_in_vitro_confirmes
                                         )
 
                                         in_vitro_probable = any(
-                                            re.search(motif, texte_detection)
+                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
                                             for motif in motifs_in_vitro_probables
                                         )
 
                                         ex_vivo_confirme = any(
-                                            re.search(motif, texte_detection)
+                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
                                             for motif in motifs_ex_vivo_confirmes
                                         )
 
                                         ex_vivo_probable = any(
-                                            re.search(motif, texte_detection)
+                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
                                             for motif in motifs_ex_vivo_indices
                                         )
+
 
                                         if in_vitro_confirme:
                                             statut_in_vitro = "Oui — confirmé par le texte"
