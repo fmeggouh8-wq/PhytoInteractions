@@ -409,6 +409,7 @@ if st.button("Voir les interactions de cette plante"):
                                         
                                         motifs_in_vitro_confirmes = [
                                             r"\bin\s+vitro\b",
+                                            r"\bcytologic(?:al)?\s+experiment\b",
                                             r"\bcell[-\s]?lines?\b",
                                             r"\bcell[-\s]?cultures?\b",
                                             r"\bcell[-\s]?free\s+(?:system|assay|experiment)\b",
