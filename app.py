@@ -415,7 +415,8 @@ if st.button("Voir les interactions de cette plante"):
                                             "cultured cells",
                                             "cell line",
                                             "cell lines",
-                                            "c6 glioma cells"
+                                            "c6 glioma cells",
+                                            "isolated mouse cochlear nscs",
                                         ]
 
                                         mots_in_vitro_probables = [
@@ -437,7 +438,8 @@ if st.button("Voir les interactions de cette plante"):
                                             "isolated cells",
                                             "harvested cells",
                                             "excised tissue",
-                                            "isolated tissue"
+                                            "isolated tissue",
+                                            "isolated mouse cochlear nscs",
                                         ]
 
                                         ex_vivo_confirme = any(
@@ -521,6 +523,7 @@ if st.button("Voir les interactions de cette plante"):
                                             "culture cellulaire",
                                             "cellules cultivees",
                                             "c6 glioma cells",
+                                            "isolated mouse cochlear nscs",
                                         ]
                                         mots_cellules_humaines = [
                                             "huvec",
