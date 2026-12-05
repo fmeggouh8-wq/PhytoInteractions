@@ -515,160 +515,27 @@ if st.button("Voir les interactions de cette plante"):
                                         # CLASSIFICATION DES TYPES D'ETUDES
                                         # =====================================
 
-                                        mots_cellules = [
-                                            "in vitro",
-                                            "cell culture",
-                                            "cell cultures",
-                                            "cultured cells",
-                                            "cell line",
-                                            "cell lines",
-                                            "ecv304",
-                                            "huvec",
-                                            "raw 264.7",
-                                            "isolated cells",
-                                            "primary cells",
-                                            "cellular model",
-                                            "culture cellulaire",
-                                            "cellules cultivees",
-                                            "c6 glioma cells",
-                                            "isolated mouse cochlear nscs",
-                                        ]
-                                        mots_cellules_humaines = [
-                                            "huvec",
-                                            "human umbilical vein endothelial cells",
-                                            "human endothelial cells",
-                                            "human cell line",
-                                            "human cell lines",
-                                            "ecv304"
+                                        motifs_cellules_humaines = [
+                                            r"\bhuman(?:\s+[\w-]+){0,5}\s+(?:cells?|cell lines?|tissues?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
+                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+human\b",
+                                            r"\bhuman[- ]derived\s+(?:cells?|cell lines?|tissues?)\b"
                                         ]
 
-                                        mots_cellules_animales = [
-                                            "raw 264.7",
-                                            "rat endothelial cells",
-                                            "mouse macrophages",
-                                            "murine macrophages",
-                                            "rat macrophages",
-                                            "mouse cell line",
-                                            "murine cell line",
-                                            "primary rat cells",
-                                            "primary mouse cells"
-                                        ]
-                                          
-                                        mots_animaux_confirmes = [
-                                            "animal experiment",
-                                            "animal experiments",
-                                            "animal study",
-                                            "animal studies",
-                                            "in vivo animal",
-                                            "in vivo animals",
-                                            "in the rat",
-                                            "rat model",
-                                            "mouse model",
-                                            "mice model",
-                                            "rabbit model",
-                                            "animal model",
-                                            "animal models",
-                                            "animal subjects"
-                                        ]                                       
-                                        mots_animaux_probables = [
-                                            "in vivo rats",
-                                            "in vivo mice",
-                                            "animal testing",
-                                            "expérimentation animale",
-                                            "étude animale"
+                                        motifs_cellules_animales = [
+                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)(?:\s+[\w-]+){0,5}\s+(?:cells?|cell lines?|tissues?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
+                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
+                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)[- ]derived\s+(?:cells?|cell lines?|tissues?)\b"
                                         ]
 
-                                        mots_cellules_animales_isolees = [
-                                            "isolated mouse cochlear nscs",
-                                            "isolated mouse cochlear neural stem cells"
-                                        ]
-
-                                        modele_cellulaire_animal_isole = any(
-                                            mot in texte_complet
-                                            for mot in mots_cellules_animales_isolees
-                                        )
-
-                                        detection_animaux_confirmee = (
-                                            any(
-                                                mot in texte_complet
-                                                for mot in mots_animaux_confirmes
-                                            )
-                                            or (
-                                                article.get("animal_study") is True
-                                                and not modele_cellulaire_animal_isole
-                                            )
-                                        )
-
-                                        mots_animaux_contextuels = [
-                                            "laboratory animals",
-                                            "animals were exposed",
-                                            "animals were treated",
-                                            "animals were divided",
-                                            "rats were exposed",
-                                            "rats were treated",
-                                            "rats were randomly divided",
-                                            "in rats",
-                                            "in mice",
-                                            "male rats",
-                                            "female rats",
-                                            "senile rats",
-                                            "aged rats",
-                                            "hairless mice",
-                                            "mice skin",
-                                            "male lewis rats",
-                                            "rats with",
-                                            "rats against"
-                                        ]
-
-                                        detection_animaux_probable = any(
-                                            mot in texte_complet
-                                            for mot in (
-                                                mots_animaux_probables
-                                                + mots_animaux_contextuels
-                                            )
-                                        )
-
-                                        detection_animaux = (
-                                            detection_animaux_confirmee
-                                            or detection_animaux_probable
-                                        )
-                                        
-                                        if detection_animaux_confirmee:
-                                            animal = "Oui — confirmé par SUPP.AI ou le texte"
-                                        elif detection_animaux_probable:
-                                            animal = "Oui probable — indices textuels"
-                                        elif not resume_pubmed_disponible:
-                                            animal = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            animal = "Non détecté"
-                                            
-                                        mots_humains = [
-                                            "patients",
-                                            "patient",
-                                            "human subjects",
-                                            "healthy volunteers",
-                                            "human volunteers",
-                                            "clinical trial",
-                                            "clinical study",
-                                            "randomized controlled trial",
-                                            "randomised controlled trial",
-                                            "human participants",
-                                            "study participants",
-                                            "patients with",
-                                            "healthy subjects",
-                                            "individuals enrolled",
-                                            "hospitalized patients"
-                                        ]
                                         detection_cellules_humaines = any(
-                                            mot in texte_complet
-                                            for mot in mots_cellules_humaines
+                                            re.search(motif, texte_complet)
+                                            for motif in motifs_cellules_humaines
                                         )
 
                                         detection_cellules_animales = any(
-                                            mot in texte_complet
-                                            for mot in mots_cellules_animales
+                                            re.search(motif, texte_complet)
+                                            for motif in motifs_cellules_animales
                                         )
-
                                         detection_cellules = (
                                             in_vitro_confirme
                                             or in_vitro_probable
@@ -680,13 +547,63 @@ if st.button("Voir les interactions de cette plante"):
                                             mot in texte_complet
                                             for mot in mots_humains
                                         )
+                                        motifs_animaux_confirmes = [
+                                            r"\banimal experiments?\b",
+                                            r"\banimal studies?\b",
+                                            r"\banimal models?\b",
+                                            r"\b(?:rat|rats|mouse|mice|rabbit|rabbits)\s+models?\b",
+                                            r"\b(?:rats?|mice|rabbits?|animals?)\s+(?:were|was)\s+(?:randomly\s+)?(?:divided|assigned|treated|injected|exposed|fed|administered|sacrificed)\b",
+                                            r"\b(?:induced|injected|administered|treated|exposed)\b.{0,80}\b(?:in|into)\s+(?:the\s+)?(?:rats?|mice|rabbits?|animals?)\b",
+                                            r"\bin vivo\b.{0,100}\b(?:rats?|mice|rabbits?|animals?)\b",
+                                            r"\b(?:rats?|mice|rabbits?|animals?)\b.{0,100}\bin vivo\b"
+                                        ]
 
+                                        motifs_modele_cellulaire_animal = [
+                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b.{0,60}\b(?:cells?|cell lines?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
+                                            r"\b(?:cells?|cell lines?|stem cells?|macrophages?|neurons?|fibroblasts?)\b.{0,60}\b(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b"
+                                        ]
+
+                                        modele_cellulaire_animal = any(
+                                            re.search(motif, texte_complet)
+                                            for motif in motifs_modele_cellulaire_animal
+                                        )
+
+                                        detection_animaux_confirmee = any(
+                                            re.search(motif, texte_complet)
+                                            for motif in motifs_animaux_confirmes
+                                        )
+
+                                        espece_animale_presente = bool(
+                                            re.search(
+                                                r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
+                                                texte_complet
+                                            )
+                                        )
+
+                                        detection_animaux_probable = (
+                                            not detection_animaux_confirmee
+                                            and article.get("animal_study") is True
+                                            and espece_animale_presente
+                                            and not modele_cellulaire_animal
+                                        )
+
+                                        detection_animaux = (
+                                            detection_animaux_confirmee
+                                            or detection_animaux_probable
+                                        )
+
+                                        if detection_animaux_confirmee:
+                                            animal = "Oui — confirmé par le texte"
+                                        elif detection_animaux_probable:
+                                            animal = "Oui probable — signal SUPP.AI à vérifier"
+                                        elif not resume_pubmed_disponible:
+                                            animal = "À vérifier — résumé PubMed indisponible"
+                                        else:
+                                            animal = "Non détecté"
                                         if detection_humains:
                                             humain = "Oui probable — participants humains"
-                                        elif detection_cellules_humaines and detection_animaux:
-                                            humain = "Non — cellules humaines in vitro et étude animale"
                                         elif detection_cellules_humaines:
-                                            humain = "Non — cellules humaines in vitro uniquement"
+                                            humain = "Non — modèle cellulaire d'origine humaine"
                                         elif not resume_pubmed_disponible:
                                             humain = "À vérifier — résumé PubMed indisponible"
                                         else:
