@@ -444,11 +444,6 @@ if st.button("Voir les interactions de cette plante"):
                                             statut_ex_vivo = "Non détectée"
 
                                         st.write(
-                                            "**Étude ex vivo :**",
-                                            statut_ex_vivo
-                                        )  
-                                        
-                                        st.write(
                                             "**Titre :**",
                                             article.get("title", "Non précisé")
                                         )
