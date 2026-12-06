@@ -760,11 +760,11 @@ if st.button("Voir les interactions de cette plante"):
             st.error(f"Erreur lors de la lecture des données : {erreur}")
 
 # =====================================
-# AUDIT AUTOMATIQUE OPTIMISÉ DE TOUTES LES PLANTES
+# AUDIT AUTOMATIQUE V3 — TROIS DISTINCTIONS
 # =====================================
 
 st.divider()
-st.header("🧪 Audit automatique des études — V2 optimisée")
+st.header("🧪 Audit automatique des études — V3")
 st.caption(
     "Une ligne de rapport par publication unique. Les interactions liées à une même publication sont regroupées. "
     "Les résumés PubMed sont récupérés par lots pour accélérer le contrôle."
@@ -772,18 +772,17 @@ st.caption(
 
 with st.expander("Que vérifie cet audit ?"):
     st.write(
-        "Le module vérifie les indices in vitro, ex vivo, humains, animaux et cliniques. "
-        "Il privilégie les méthodes de l'étude pour éviter de confondre une simple mention de patients "
-        "avec une participation humaine réelle. Il distingue les revues/synthèses des études primaires, "
-        "regroupe les références répétées et signale les articles rétractés, les résumés manquants "
-        "et les divergences importantes avec les métadonnées SUPP.AI."
+        "Le rapport présente uniquement trois distinctions : Humain, Animal et In vitro. "
+        "Une publication peut relever de plusieurs catégories. Les cellules humaines étudiées en laboratoire "
+        "ne sont pas classées comme une étude chez des participants humains. Les essais cliniques sont inclus "
+        "dans Humain. Les résumés restent disponibles pour approfondir les méthodes et les modèles."
     )
     st.caption(
         "« Aucun signal d'anomalie détecté » n'est pas une validation scientifique définitive. "
         "« Information » désigne un cas non classable automatiquement ou une revue qui ne décrit pas un modèle primaire."
     )
 
-if st.button("▶️ Lancer l'audit optimisé de toutes les plantes", key="lancer_audit_global_v2"):
+if st.button("▶️ Lancer l'audit V3 de toutes les plantes", key="lancer_audit_global_v3"):
     if plantes.empty:
         st.warning("Le fichier plantes.csv ne contient aucune plante à contrôler.")
     else:
@@ -795,20 +794,20 @@ if st.button("▶️ Lancer l'audit optimisé de toutes les plantes", key="lance
             message_progression.caption(message)
 
         try:
-            with st.spinner("Audit optimisé : collecte SUPP.AI, résumés PubMed par lots et contrôle des publications uniques…"):
+            with st.spinner("Audit V3 : collecte SUPP.AI, résumés PubMed par lots et contrôle des publications uniques…"):
                 rapport_audit = auditer_toutes_les_plantes(
                     plantes,
                     recuperer_resume_pubmed=recuperer_resume_pubmed,
                     batch_resume_callback=recuperer_resumes_pubmed_batch,
                     progress_callback=mettre_a_jour_progression,
                 )
-            st.session_state["rapport_audit_phyto_v2"] = rapport_audit
-            st.success("Audit terminé. Le rapport optimisé est disponible ci-dessous.")
+            st.session_state["rapport_audit_phyto_v3"] = rapport_audit
+            st.success("Audit terminé. Le rapport V3 est disponible ci-dessous.")
         except Exception as erreur:
             st.error(f"L'audit n'a pas pu être terminé : {erreur}")
 
-if "rapport_audit_phyto_v2" in st.session_state:
-    rapport_audit = st.session_state["rapport_audit_phyto_v2"]
+if "rapport_audit_phyto_v3" in st.session_state:
+    rapport_audit = st.session_state["rapport_audit_phyto_v3"]
 
     if rapport_audit.empty:
         st.info("Aucun résultat d'audit n'a été retourné.")
@@ -866,9 +865,9 @@ if "rapport_audit_phyto_v2" in st.session_state:
 
         csv_audit = rapport_audit.to_csv(index=False).encode("utf-8-sig")
         st.download_button(
-            "⬇️ Télécharger le rapport d'audit optimisé (CSV)",
+            "⬇️ Télécharger le rapport d'audit V3 (CSV)",
             data=csv_audit,
-            file_name="rapport_audit_phytointeractions_v2.csv",
+            file_name="rapport_audit_phytointeractions_v3.csv",
             mime="text/csv",
-            key="telecharger_rapport_audit_phyto_v2",
+            key="telecharger_rapport_audit_phyto_v3",
         )
