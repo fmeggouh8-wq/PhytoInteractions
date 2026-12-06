@@ -3,6 +3,7 @@ import streamlit as st
 import pandas as pd
 import re
 import requests
+from audit_scientifique import auditer_toutes_les_plantes
 st.set_page_config(
     page_title="PhytoInteractions",
     page_icon="🌿",
@@ -219,16 +220,9 @@ def recuperer_resume_pubmed(pmid):
             if resume:
                 return resume
 
-        st.warning(
-            f"Aucun résumé trouvé pour le PMID {pmid}"
-        )
         return ""
 
-    except (requests.RequestException, ValueError) as erreur:
-        st.warning(
-            f"Erreur de récupération du résumé pour "
-            f"le PMID {pmid} : {erreur}"
-        )
+    except (requests.RequestException, ValueError):
         return ""
 st.divider()
 st.header("🌐 Recherche scientifique en ligne")
@@ -764,3 +758,95 @@ if st.button("Voir les interactions de cette plante"):
 
         except ValueError as erreur:
             st.error(f"Erreur lors de la lecture des données : {erreur}")
+
+# =====================================
+# AUDIT AUTOMATIQUE DE TOUTES LES PLANTES
+# =====================================
+
+st.divider()
+st.header("🧪 Audit automatique des études")
+st.caption(
+    "Contrôle des études associées à toutes les plantes présentes dans plantes.csv. "
+    "L'audit parcourt les pages SUPP.AI et signale les cas à examiner, sans modifier les données."
+)
+
+with st.expander("Que vérifie cet audit ?"):
+    st.write(
+        "Le module reprend les règles de classification utilisées dans les fiches : "
+        "in vitro, ex vivo, modèles cellulaires d'origine humaine ou animale, "
+        "expérimentation animale et indices cliniques. Il compare ensuite ces indices "
+        "aux métadonnées SUPP.AI et signale les écarts, les résumés indisponibles, "
+        "les articles rétractés et les modèles non reconnus."
+    )
+    st.caption(
+        "Un statut « Aucun signal d'anomalie détecté » signifie uniquement que les règles "
+        "automatiques n'ont rien signalé ; ce n'est pas une validation scientifique définitive."
+    )
+
+if st.button("▶️ Lancer l'audit de toutes les plantes", key="lancer_audit_global"):
+    if plantes.empty:
+        st.warning("Le fichier plantes.csv ne contient aucune plante à contrôler.")
+    else:
+        barre_progression = st.progress(0.0)
+        message_progression = st.empty()
+
+        def mettre_a_jour_progression(pourcentage, message):
+            barre_progression.progress(max(0.0, min(1.0, float(pourcentage))))
+            message_progression.caption(message)
+
+        try:
+            with st.spinner("Audit en cours : récupération des interactions et des études..."):
+                rapport_audit = auditer_toutes_les_plantes(
+                    plantes,
+                    recuperer_resume_pubmed,
+                    progress_callback=mettre_a_jour_progression
+                )
+            st.session_state["rapport_audit_phyto"] = rapport_audit
+            st.success("Audit terminé. Le rapport est disponible ci-dessous.")
+        except Exception as erreur:
+            st.error(f"L'audit n'a pas pu être terminé : {erreur}")
+
+if "rapport_audit_phyto" in st.session_state:
+    rapport_audit = st.session_state["rapport_audit_phyto"]
+
+    if rapport_audit.empty:
+        st.info("Aucun résultat d'audit n'a été retourné.")
+    else:
+        nombre_etudes = int(rapport_audit["Titre"].notna().sum())
+        nombre_plantes = int(rapport_audit["Plante"].nunique())
+        cas_a_verifier = rapport_audit[
+            rapport_audit["État de l'audit"] != "Aucun signal d'anomalie détecté"
+        ]
+
+        col_a, col_b, col_c = st.columns(3)
+        col_a.metric("Plantes examinées", nombre_plantes)
+        col_b.metric("Études examinées", nombre_etudes)
+        col_c.metric("Lignes à vérifier", len(cas_a_verifier))
+
+        st.subheader("Rapport complet")
+        st.dataframe(
+            rapport_audit,
+            use_container_width=True,
+            hide_index=True,
+            height=520
+        )
+
+        if not cas_a_verifier.empty:
+            with st.expander("Afficher uniquement les cas à vérifier", expanded=True):
+                st.dataframe(
+                    cas_a_verifier,
+                    use_container_width=True,
+                    hide_index=True
+                )
+        else:
+            st.success("Aucun signal d'anomalie n'a été détecté par les règles automatiques.")
+
+        csv_audit = rapport_audit.to_csv(index=False).encode("utf-8-sig")
+        st.download_button(
+            "⬇️ Télécharger le rapport d'audit (CSV)",
+            data=csv_audit,
+            file_name="rapport_audit_phytointeractions.csv",
+            mime="text/csv",
+            key="telecharger_rapport_audit_phyto"
+        )
+
