@@ -1,4 +1,4 @@
-"""Audit automatisé V2 de PhytoInteractions.
+"""Audit automatisé V3 de PhytoInteractions.
 
 Principes :
 - une ligne de rapport par publication unique (PMID, DOI, puis titre+année) ;
@@ -168,10 +168,21 @@ def _a_un_signal_humain(texte: str, titre: str = "") -> bool:
     return False
 
 
-def _a_un_signal_animal(texte: str) -> bool:
+def _a_un_signal_animal(texte: str, titre: str = "") -> bool:
     methodes = _extraire_section_methodes(texte)
-    zone = methodes if methodes else texte
-    return any(re.search(m, zone, flags=re.IGNORECASE) for m in MOTIFS_ANIMAUX_METHODES)
+    zones = [methodes, texte, titre]
+    if any(
+        re.search(m, zone, flags=re.IGNORECASE)
+        for zone in zones if zone
+        for m in MOTIFS_ANIMAUX_METHODES
+    ):
+        return True
+    # Un titre qui nomme explicitement une espèce et décrit des effets/traitements
+    # est un indice animal utile lorsque le résumé omet l'espèce dans Methods.
+    signal_titre = bool(re.search(MOTIF_ESPECES_ANIMALES, titre, flags=re.IGNORECASE)) and bool(
+        re.search(r"\b(?:effect|effects|protect\w*|treat\w*|toxicit\w*|injur\w*|inflamm\w*|model|models|time-course|time course)\b", titre, flags=re.IGNORECASE)
+    )
+    return signal_titre
 
 
 def _est_revue(titre: str, texte: str) -> bool:
@@ -202,7 +213,7 @@ def analyser_etude(article: dict, etude: dict, resume: str = "") -> dict[str, An
     modele_cellulaire_animal = any(re.search(m, texte, flags=re.IGNORECASE) for m in MOTIFS_MODELE_CELLULAIRE_ANIMAL)
 
     detection_humains = _a_un_signal_humain(texte, titre)
-    detection_animaux_texte = _a_un_signal_animal(texte)
+    detection_animaux_texte = _a_un_signal_animal(texte, titre)
     animal_sup = article.get("animal_study") is True
     in_vivo_generique = bool(re.search(r"\bin vivo\b.{0,160}\b(?:models?|model|assays?)\b|\b(?:models?|assays?)\b.{0,160}\bin vivo\b", methodes or texte, flags=re.IGNORECASE))
     dose_animale = bool(re.search(r"\b\d+(?:\.\d+)?\s*mg\s*/\s*kg\b|\bmg\s*/\s*kg\b", methodes or texte, flags=re.IGNORECASE))
@@ -228,6 +239,7 @@ def analyser_etude(article: dict, etude: dict, resume: str = "") -> dict[str, An
         else "Non renseigné"
     )
 
+    # V3 : un signal ex vivo seul ne suffit pas à classer une étude « in vitro ».
     if in_vitro_confirme:
         statut_in_vitro = "Oui — confirmé par le texte"
     elif in_vitro_probable:
@@ -258,7 +270,7 @@ def analyser_etude(article: dict, etude: dict, resume: str = "") -> dict[str, An
     if detection_humains:
         humain = "Oui — participants humains repérés dans les méthodes"
     elif cellules_humaines:
-        humain = "Non — modèle cellulaire d'origine humaine"
+        humain = "Non détecté — cellules d'origine humaine"
     elif humaine_sup and not revue:
         humain = "Oui probable — métadonnée SUPP.AI, participants à confirmer"
     elif not resume_disponible:
@@ -521,9 +533,8 @@ def auditer_toutes_les_plantes(
 ) -> pd.DataFrame:
     """Audite les plantes et produit une ligne par publication unique."""
     colonnes = [
-        "Publication ID", "Titre", "Année", "PMID", "DOI", "Nature de la publication",
-        "In vitro", "Ex vivo", "Chez l'humain", "Animale", "Clinique",
-        "Origine cellulaire humaine", "Origine cellulaire animale",
+        "Publication ID", "Titre", "Année", "PMID", "DOI",
+        "Humain", "Animal", "In vitro",
         "Plantes associées", "Noms scientifiques", "Substances associées",
         "Agents SUPP.AI", "Interactions SUPP.AI", "Nombre d'associations",
         "Résumé disponible", "État de l'audit", "Points à vérifier", "Informations",
@@ -548,13 +559,9 @@ def auditer_toutes_les_plantes(
             if not agents:
                 lignes_sans_etude.append({
                     "Publication ID": "", "Titre": "", "Année": "", "PMID": "", "DOI": "",
-                    "Nature de la publication": "Aucune correspondance SUPP.AI",
                     "Plantes associées": nom_affiche, "Noms scientifiques": scientifique,
                     "Substances associées": "", "Agents SUPP.AI": "", "Interactions SUPP.AI": "",
-                    "Nombre d'associations": 0, "Résumé disponible": "Non", "In vitro": "Non évalué",
-                    "Ex vivo": "Non évalué", "Chez l'humain": "Non évalué", "Animale": "Non évalué",
-                    "Clinique": "Non évalué", "Origine cellulaire humaine": "Non évaluée",
-                    "Origine cellulaire animale": "Non évaluée", "État de l'audit": "À vérifier",
+                    "Nombre d'associations": 0, "Résumé disponible": "Non", "État de l'audit": "À vérifier",
                     "Points à vérifier": "Aucune correspondance exacte trouvée dans le nom préféré ou les synonymes SUPP.AI.",
                     "Informations": "Aucune recherche d'interactions n'a pu être effectuée pour cette plante.",
                 })
@@ -590,13 +597,10 @@ def auditer_toutes_les_plantes(
                         if not preuves:
                             lignes_sans_etude.append({
                                 "Publication ID": "", "Titre": "", "Année": "", "PMID": "", "DOI": "",
-                                "Nature de la publication": "Aucune étude détaillée",
                                 "Plantes associées": nom_affiche, "Noms scientifiques": scientifique,
                                 "Substances associées": substance, "Agents SUPP.AI": nom_agent,
                                 "Interactions SUPP.AI": iid, "Nombre d'associations": 1,
-                                "Résumé disponible": "Non", "In vitro": "Non évalué", "Ex vivo": "Non évalué",
-                                "Chez l'humain": "Non évalué", "Animale": "Non évalué", "Clinique": "Non évalué",
-                                "Origine cellulaire humaine": "Non évaluée", "Origine cellulaire animale": "Non évaluée",
+                                "Résumé disponible": "Non",
                                 "État de l'audit": "À vérifier",
                                 "Points à vérifier": "SUPP.AI ne renvoie pas de référence d'étude détaillée pour cette interaction.",
                                 "Informations": "Interaction conservée, mais aucune publication associée n'a été fournie.",
@@ -643,12 +647,10 @@ def auditer_toutes_les_plantes(
                 if page > 200 and pages_max > 200:
                     lignes_sans_etude.append({
                         "Publication ID": "", "Titre": "", "Année": "", "PMID": "", "DOI": "",
-                        "Nature de la publication": "Pagination incomplète",
                         "Plantes associées": nom_affiche, "Noms scientifiques": scientifique,
                         "Substances associées": "", "Agents SUPP.AI": nom_agent,
                         "Interactions SUPP.AI": "", "Nombre d'associations": 0,
-                        "Résumé disponible": "Non", "In vitro": "Non évalué", "Ex vivo": "Non évalué",
-                        "Chez l'humain": "Non évalué", "Animale": "Non évalué", "Clinique": "Non évalué",
+                        "Résumé disponible": "Non",
                         "État de l'audit": "À vérifier",
                         "Points à vérifier": "La limite de sécurité de 200 pages a été atteinte ; la collecte peut être incomplète.",
                         "Informations": "Vérifier le nombre total de pages disponible dans SUPP.AI.",
@@ -656,13 +658,9 @@ def auditer_toutes_les_plantes(
         except (requests.RequestException, ValueError, TypeError) as erreur:
             lignes_sans_etude.append({
                 "Publication ID": "", "Titre": "", "Année": "", "PMID": "", "DOI": "",
-                "Nature de la publication": "Erreur de récupération",
                 "Plantes associées": nom_affiche, "Noms scientifiques": scientifique,
                 "Substances associées": "", "Agents SUPP.AI": "", "Interactions SUPP.AI": "",
-                "Nombre d'associations": 0, "Résumé disponible": "Non", "In vitro": "Non évalué",
-                "Ex vivo": "Non évalué", "Chez l'humain": "Non évalué", "Animale": "Non évalué",
-                "Clinique": "Non évalué", "Origine cellulaire humaine": "Non évaluée",
-                "Origine cellulaire animale": "Non évaluée", "État de l'audit": "À vérifier",
+                "Nombre d'associations": 0, "Résumé disponible": "Non", "État de l'audit": "À vérifier",
                 "Points à vérifier": f"Erreur de récupération : {erreur}", "Informations": "Relancer la recherche pour cette plante après vérification de la connexion.",
             })
 
@@ -728,16 +726,9 @@ def auditer_toutes_les_plantes(
             "Année": article.get("year"),
             "PMID": pmid,
             "DOI": article.get("doi") or "",
-            "Nature de la publication": classification["nature_publication"],
+            "Humain": classification["humain"],
+            "Animal": classification["animal"],
             "In vitro": classification["statut_in_vitro"],
-            "Ex vivo": classification["statut_ex_vivo"],
-            "Chez l'humain": classification["humain"],
-            "Animale": classification["animal"],
-            "Clinique": classification["clinique"],
-            "Origine cellulaire humaine": "Oui" if classification["detection_cellules_humaines"] else "Non détectée",
-            "Origine cellulaire animale": "Oui" if (
-                classification["modele_cellulaire_animal"] or classification["detection_cellules_animales"]
-            ) else "Non détectée",
             "Plantes associées": " ; ".join(plantes_associees),
             "Noms scientifiques": " ; ".join(noms_scientifiques),
             "Substances associées": " ; ".join(substances),
@@ -763,4 +754,4 @@ def auditer_toutes_les_plantes(
             f"et {total_associations} associations."
         )
         progress_callback(1.0, message_fin)
-    return pd.DataFrame(resultat, columns=colonnes)
+    return pd.DataFrame(resultat, columns=colonnes).fillna("")
