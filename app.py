@@ -296,7 +296,33 @@ if st.button("🔎 Rechercher sur SUPP.AI"):
 
 st.divider()
 
+# =====================================
+# INTERACTIONS DETAILLEES SUPP.AI
+# VERSION OPTIMISEE — AFFICHAGE RAPIDE
+# =====================================
+
 st.subheader("🔬 Interactions détaillées SUPP.AI")
+
+# Mise en cache des recherches SUPP.AI
+@st.cache_data(ttl=3600, show_spinner=False)
+def rechercher_supp_ai(nom_plante):
+    url = "https://supp.ai/api/agent/search"
+    reponse = requests.get(
+        url,
+        params={"q": nom_plante},
+        timeout=20
+    )
+    reponse.raise_for_status()
+    return reponse.json()
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def recuperer_interactions_supp_ai(cui):
+    url = f"https://supp.ai/api/agent/{cui}/interactions?p=1"
+    reponse = requests.get(url, timeout=20)
+    reponse.raise_for_status()
+    return reponse.json()
+
 
 plante_choisie = st.text_input(
     "Nom de la plante à rechercher",
@@ -304,445 +330,348 @@ plante_choisie = st.text_input(
     key="plante_interactions_supp_ai"
 )
 
+
 if st.button("Voir les interactions de cette plante"):
+
     if not plante_choisie.strip():
         st.warning("Entrez le nom d'une plante.")
+
     else:
+        st.session_state["supp_ai_resultat"] = None
+
         try:
-            with st.spinner("Recherche de la plante dans SUPP.AI..."):
-                url_recherche = "https://supp.ai/api/agent/search"
+            with st.spinner("Recherche dans SUPP.AI..."):
 
-                reponse_recherche = requests.get(
-                    url_recherche,
-                    params={"q": plante_choisie.strip()},
-                    timeout=20
+                donnees_recherche = rechercher_supp_ai(
+                    plante_choisie.strip()
                 )
-                reponse_recherche.raise_for_status()
 
-                donnees_recherche = reponse_recherche.json()
                 resultats = donnees_recherche.get("results", [])
 
-            if not resultats:
-                st.warning("Aucun résultat trouvé dans SUPP.AI.")
-            else:
-                agent_trouve = resultats[0]
-                cui = agent_trouve.get("cui")
+                if not resultats:
+                    st.warning("Aucun résultat trouvé dans SUPP.AI.")
 
-                if not cui:
-                    st.warning("Identifiant introuvable dans le résultat.")
                 else:
-                    url_interactions = (
-                        f"https://supp.ai/api/agent/{cui}/interactions?p=1"
-                    )
+                    agent = resultats[0]
+                    cui = agent.get("cui")
 
-                    with st.spinner("Récupération des interactions..."):
-                        reponse_interactions = requests.get(
-                            url_interactions,
-                            timeout=20
+                    if not cui:
+                        st.warning(
+                            "Identifiant introuvable dans le résultat."
                         )
-                        reponse_interactions.raise_for_status()
-                        donnees_interactions = reponse_interactions.json()
-
-                    st.success("Données récupérées !")
-
-                    liste_interactions = donnees_interactions.get(
-                        "interactions", []
-                    )
-
-                    if liste_interactions:
-                        for numero, interaction in enumerate(
-                            liste_interactions, start=1
-                        ):
-                            agent = interaction.get("agent", {})
-                            nom = agent.get(
-                                "preferred_name",
-                                "Substance inconnue"
-                            )
-
-                            with st.expander(
-                                f"Interaction {numero} : {nom}"
-                            ):
-                                st.write(
-                                    "**Identifiant :**",
-                                    interaction.get(
-                                        "interaction_id", "Non précisé"
-                                    )
-                                )
-                                st.write("**Nom :**", nom)
-                                st.write(
-                                    "**Synonymes :**",
-                                    ", ".join(agent.get("synonyms", []))
-                                )
-
-                                
-                                st.markdown("### Données scientifiques détaillées")
-
-                                etudes = interaction.get("evidence", [])
-
-                                
-                                if etudes:
-                                    for numero_etude, etude in enumerate(
-                                        etudes, start=1
-                                    ):
-                                        article = etude.get("paper", {})
-                                        st.markdown(
-                                            f"#### Étude {numero_etude} : "
-                                            f"{article.get('year', 'Année inconnue')}"
-                                        )
-
-                                        pmid = article.get("pmid")
-                                        resume_pubmed = recuperer_resume_pubmed(pmid)
-                                        resume_pubmed_disponible = bool(
-                                            resume_pubmed.strip()
-                                        )
-                                        texte_detection = article.get("title", "")
-                                        texte_detection += " " + resume_pubmed
-                                        for phrase in etude.get("sentences", []):
-                                            morceaux = phrase.get("spans", [])
-                                            texte_phrase = "".join(
-                                                m.get("text", "")
-                                                for m in morceaux
-                                            )
-                                            texte_detection += " " + texte_phrase
-
-                                        texte_detection = texte_detection.lower()
-                                        
-                                        motifs_in_vitro_confirmes = [
-                                            r"\bin\s+vitro\b",
-                                            r"\bcytologic(?:al)?\s+experiment\b",
-                                            r"\bcell[-\s]?lines?\b",
-                                            r"\bcell[-\s]?cultures?\b",
-                                            r"\bcell[-\s]?free\s+(?:system|assay|experiment)\b",
-                                            r"\bcultured\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\b",
-                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\s+(?:were|are|was|is)\s+(?:cultured|incubated)\b",
-                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\s+(?:were|are|was|is)\s+(?:treated|exposed|stimulated)\b"
-                                        ]
-
-                                        motifs_in_vitro_probables = [
-                                            r"\bcellular model\b",
-                                            r"\bcell-based assays?\b",
-                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?|stem cells?)\b.{0,180}\b(?:apopt\w*|cell death|viabilit\w*|cytotoxic\w*|proliferat\w*|oxidative stress|protein expression|gene expression|activation|release|production|fluorescence)\b",
-                                            r"\b(?:apopt\w*|cell death|viabilit\w*|cytotoxic\w*|proliferat\w*|oxidative stress|protein expression|gene expression|activation|release|production|fluorescence)\b.{0,180}\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?|stem cells?)\b",
-                                            r"\b(?:isolated|dissociated)\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|cardiomyocytes?|macrophages?|stem cells?|nscs?)\b"
-                                        ]
-
-                                        motifs_ex_vivo_confirmes = [
-                                            r"\bex[\s-]?vivo\b"
-                                        ]
-
-                                        motifs_ex_vivo_indices = [
-                                            r"\b(?:freshly\s+)?(?:isolated|dissociated|harvested)\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|macrophages?|cardiomyocytes?|fibroblasts?|stem cells?|nscs?|tissues?|organs?)\b",
-                                            r"\b(?:cells?|neurons?|macrophages?|cardiomyocytes?|fibroblasts?|stem cells?|nscs?|tissues?|organs?)\s+(?:were\s+)?(?:isolated|dissociated|harvested|excised)\b",
-                                            r"\b(?:tissues?|organs?)\s+(?:were\s+)?(?:excised|harvested|collected)\b"
-                                        ]
-
-                                        in_vitro_confirme = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_in_vitro_confirmes
-                                        )
-
-                                        in_vitro_probable = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_in_vitro_probables
-                                        )
-
-                                        ex_vivo_confirme = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_ex_vivo_confirmes
-                                        )
-
-                                        ex_vivo_probable = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_ex_vivo_indices
-                                        )
-
-
-                                        if in_vitro_confirme:
-                                            statut_in_vitro = "Oui — confirmé par le texte"
-                                        elif in_vitro_probable:
-                                            statut_in_vitro = "Probable"
-                                        elif not resume_pubmed_disponible:
-                                            statut_in_vitro = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            statut_in_vitro = "Non détectée"
-
-                                        st.write(
-                                            "**Étude in vitro :**",
-                                            statut_in_vitro
-                                        )
-
-                                        if ex_vivo_confirme:
-                                            statut_ex_vivo = "Oui — confirmé par le texte"
-                                        elif ex_vivo_probable:
-                                            statut_ex_vivo = "Oui — indices d'une étude ex vivo"
-                                        elif not resume_pubmed_disponible:
-                                            statut_ex_vivo = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            statut_ex_vivo = "Non détectée"
-
-                                        st.write(
-                                            "**Titre :**",
-                                            article.get("title", "Non précisé")
-                                        )
-
-                                        st.write(
-                                            "**Revue :**",
-                                            article.get("venue", "Non précisée")
-                                        )
-
-                                        texte_resume = resume_pubmed.lower()
-
-                                        texte_complet = (
-                                            article.get("title", "")
-                                            + " "
-                                            + resume_pubmed
-                                            + " "
-                                            + " ".join(
-                                                "".join(
-                                                    m.get("text", "")
-                                                    for m in phrase.get("spans", [])
-                                                )
-                                                for phrase in etude.get("sentences", [])
-                                            )
-                                        ).lower()
-
-                                        # =====================================
-                                        # CLASSIFICATION DES TYPES D'ETUDES
-                                        # =====================================
-
-                                        motifs_cellules_humaines = [
-                                            r"\bhuman(?:\s+[\w-]+){0,5}\s+(?:cells?|cell lines?|tissues?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
-                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+human\b",
-                                            r"\bhuman[- ]derived\s+(?:cells?|cell lines?|tissues?)\b"
-                                        ]
-
-                                        motifs_cellules_animales = [
-                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)(?:\s+[\w-]+){0,5}\s+(?:cells?|cell lines?|tissues?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
-                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)[- ]derived\s+(?:cells?|cell lines?|tissues?)\b"
-                                        ]
-
-                                        detection_cellules_humaines = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_cellules_humaines
-                                        )
-
-                                        detection_cellules_animales = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_cellules_animales
-                                        )
-                                        detection_cellules = (
-                                            in_vitro_confirme
-                                            or in_vitro_probable
-                                            or ex_vivo_confirme
-                                            or ex_vivo_probable
-                                        )
-                                        mots_humains = [
-                                            "patients",
-                                            "patient",
-                                            "human subjects",
-                                            "healthy volunteers",
-                                            "human volunteers",
-                                            "clinical trial",
-                                            "clinical study",
-                                            "randomized controlled trial",
-                                            "randomised controlled trial",
-                                            "human participants",
-                                            "study participants",
-                                            "patients with",
-                                            "healthy subjects",
-                                            "individuals enrolled",
-                                            "hospitalized patients"
-                                        ]
-                                        detection_humains = any(
-                                            mot in texte_complet
-                                            for mot in mots_humains
-                                        )
-                                        motifs_animaux_confirmes = [
-                                            r"\banimal experiments?\b",
-                                            r"\banimal studies?\b",
-                                            r"\banimal models?\b",
-                                            r"\b(?:rat|rats|mouse|mice|rabbit|rabbits)\s+models?\b",
-                                            r"\b(?:rats?|mice|rabbits?|animals?)\s+(?:(?:were|was)\s+)?(?:randomly\s+)?(?:divided|assigned|treated|injected|exposed|fed|administered|sacrificed|underwent)\b",
-                                            r"\b(?:induced|injected|administered|treated|exposed)\b.{0,80}\b(?:in|into)\s+(?:the\s+)?(?:rats?|mice|rabbits?|animals?)\b",
-                                            r"\b(?:micro)?injected\s+into\b.{0,80}\b(?:of|in)\s+(?:the\s+)?(?:rats?|mice|rabbits?|animals?)\b",
-                                            r"\bin vivo\b.{0,100}\b(?:rats?|mice|rabbits?|animals?)\b",
-                                            r"\b(?:rats?|mice|rabbits?|animals?)\b.{0,100}\bin vivo\b"
-                                        ]
-                                       
-                                        motifs_modele_cellulaire_animal = [
-                                            r"\bcultured\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                            r"\b(?:isolated|dissociated|harvested)\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b"
-                                        ]
-
-                                        modele_cellulaire_animal = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_modele_cellulaire_animal
-                                        )
-
-                                        detection_animaux_confirmee = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_animaux_confirmes
-                                        )
-
-                                        espece_animale_presente = bool(
-                                            re.search(
-                                                r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                                texte_complet
-                                            )
-                                        )
-
-                                        detection_animaux_probable = (
-                                            not detection_animaux_confirmee
-                                            and article.get("animal_study") is True
-                                            and espece_animale_presente
-                                            and not modele_cellulaire_animal
-                                        )
-
-                                        detection_animaux = (
-                                            detection_animaux_confirmee
-                                            or detection_animaux_probable
-                                        )
-
-                                        if detection_animaux_confirmee:
-                                            animal = "Oui — confirmé par le texte"
-                                        elif detection_animaux_probable:
-                                            animal = "Oui probable — signal SUPP.AI à vérifier"
-                                        elif not resume_pubmed_disponible:
-                                            animal = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            animal = "Non détecté"
-                                        if detection_humains:
-                                            humain = "Oui probable — participants humains"
-                                        elif detection_cellules_humaines:
-                                            humain = "Non — modèle cellulaire d'origine humaine"
-                                        elif not resume_pubmed_disponible:
-                                            humain = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            humain = "Non détecté"
-                                        if article.get("clinical_study") is True:
-                                            clinique = "Oui — indiqué par SUPP.AI"
-
-                                        elif any(
-                                            mot in texte_complet
-                                            for mot in [
-                                                "clinical trial",
-                                                "randomized controlled trial",
-                                                "randomised controlled trial",
-                                                "clinical study"
-                                            ]
-                                        ):
-                                            clinique = "Oui probable — indice textuel"
-
-                                        else:
-                                            clinique = "Non renseigné"
-
-                                        st.write(
-                                            "**Étude chez l'humain :**",
-                                            humain
-                                        )
-
-                                        st.write(
-                                            "**Étude animale :**",
-                                            animal
-                                        )
-
-                                        if not resume_pubmed_disponible:
-                                            st.warning(
-                                                "Résumé PubMed indisponible : "
-                                                "les classifications peuvent être "
-                                                "incomplètes."
-                                            )
-
-                                        if in_vitro_confirme:
-                                            st.info(
-                                                "Type d'étude : expérience "
-                                                "in vitro détectée."
-                                            )
-                                        elif in_vitro_probable:
-                                            st.info(
-                                                "Type d'étude : indices possibles "
-                                                "d'une expérience in vitro."
-                                            )
-
-                                        if detection_animaux:
-                                            st.info(
-                                                "Type d'étude : présence d'indices "
-                                                "d'une expérimentation animale."
-                                            )
-
-                                        if detection_humains:
-                                            st.info(
-                                                "Type d'étude : présence d'indices "
-                                                "de recherche chez l'humain."
-                                            )
-
-                                        if not any([
-                                            in_vitro_confirme,
-                                            in_vitro_probable,
-                                            detection_animaux,
-                                            detection_humains
-                                        ]):
-                                            st.info(
-                                                "Type d'étude : indéterminé "
-                                                "avec les informations disponibles."
-                                            )
-
-                                        if article.get("retraction"):
-                                            st.error(
-                                                "⚠️ Attention : cet article "
-                                                "est signalé comme rétracté."
-                                            )
-
-                                        if pmid:
-                                            st.markdown(
-                                                f"[🔗 Consulter l'article sur PubMed](https://pubmed.ncbi.nlm.nih.gov/{pmid}/)"
-                                            )
-
-                                        if resume_pubmed:
-                                            st.write(
-                                                "**Résumé scientifique PubMed :**"
-                                            )
-                                            st.write(resume_pubmed)
-
-                                        if article.get("doi"):
-                                            st.write(
-                                                "**DOI :**",
-                                                article["doi"]
-                                            )
-                                        for phrase in etude.get("sentences", []):
-                                            morceaux = phrase.get("spans", [])
-                                            texte = "".join(
-                                                m.get("text", "")
-                                                for m in morceaux
-                                            )
-
-                                            if texte.strip():
-                                                st.write(
-                                                    "**Extrait scientifique :**",
-                                                    texte
-                                                )
-
-                                        st.markdown("---")
-
-                                else:
-                                    st.info(
-                                        "Aucune étude détaillée disponible "
-                                        "pour cette interaction."
-                                    )
 
                     else:
-                        st.info(
-                            "La réponse ne contient pas de liste "
-                            "'interactions'."
-                        )
+                        donnees = recuperer_interactions_supp_ai(cui)
+
+                        st.session_state["supp_ai_resultat"] = {
+                            "plante": plante_choisie.strip(),
+                            "cui": cui,
+                            "donnees": donnees
+                        }
 
         except requests.exceptions.RequestException as erreur:
             st.error(f"Erreur de connexion : {erreur}")
 
         except ValueError as erreur:
             st.error(f"Erreur lors de la lecture des données : {erreur}")
+
+
+# Affichage des résultats mémorisés pendant les actualisations
+resultat_supp_ai = st.session_state.get("supp_ai_resultat")
+
+
+if resultat_supp_ai:
+
+    liste_interactions = resultat_supp_ai["donnees"].get(
+        "interactions", []
+    )
+
+    st.success("Données récupérées !")
+
+    if liste_interactions:
+
+        st.write(
+            f"**{len(liste_interactions)} interactions trouvées "
+            f"pour {resultat_supp_ai['plante']}**"
+        )
+
+        for numero, interaction in enumerate(
+            liste_interactions, start=1
+        ):
+
+            agent = interaction.get("agent", {})
+            nom = agent.get(
+                "preferred_name",
+                "Substance inconnue"
+            )
+
+            with st.expander(
+                f"Interaction {numero} : {nom}"
+            ):
+
+                st.write("**Nom :**", nom)
+
+                st.write(
+                    "**Identifiant :**",
+                    interaction.get("interaction_id", "Non précisé")
+                )
+
+                synonymes = agent.get("synonyms", [])
+
+                if synonymes:
+                    st.write(
+                        "**Synonymes :**",
+                        ", ".join(synonymes)
+                    )
+
+                etudes = interaction.get("evidence", [])
+
+                if not etudes:
+                    st.info(
+                        "Aucune étude détaillée disponible "
+                        "pour cette interaction."
+                    )
+                    continue
+
+                st.write(
+                    f"**Publications associées :** {len(etudes)}"
+                )
+
+                cle_etudes = (
+                    f"supp_ai_etudes_{resultat_supp_ai['cui']}_{numero}"
+                )
+
+                if st.button(
+                    "📚 Afficher les études scientifiques",
+                    key=f"bouton_{cle_etudes}"
+                ):
+                    st.session_state[cle_etudes] = True
+
+                # Les résumés ne sont récupérés qu'après le clic
+                if st.session_state.get(cle_etudes, False):
+
+                    for numero_etude, etude in enumerate(
+                        etudes, start=1
+                    ):
+
+                        article = etude.get("paper", {})
+
+                        titre = article.get(
+                            "title",
+                            "Titre non précisé"
+                        )
+
+                        pmid = article.get("pmid")
+                        doi = article.get("doi")
+
+                        with st.container():
+
+                            st.markdown(
+                                f"#### Étude {numero_etude} : "
+                                f"{article.get('year', 'Année inconnue')}"
+                            )
+
+                            st.write("**Titre :**", titre)
+
+                            revue = article.get("venue")
+
+                            if revue:
+                                st.write("**Revue :**", revue)
+
+                            # Récupération du résumé à la demande
+                            resume_pubmed = ""
+
+                            if pmid:
+                                with st.spinner(
+                                    f"Lecture du résumé de l'étude "
+                                    f"{numero_etude}..."
+                                ):
+                                    resume_pubmed = (
+                                        recuperer_resume_pubmed(pmid) or ""
+                                    )
+
+                            # Construction du texte utilisé pour
+                            # les trois catégories d'études
+                            extraits = []
+
+                            for phrase in etude.get("sentences", []):
+                                texte_phrase = "".join(
+                                    morceau.get("text", "")
+                                    for morceau in phrase.get("spans", [])
+                                )
+
+                                if texte_phrase.strip():
+                                    extraits.append(texte_phrase)
+
+                            texte_detection = (
+                                titre + " "
+                                + resume_pubmed + " "
+                                + " ".join(extraits)
+                            ).lower()
+
+                            # -----------------------------
+                            # 1. ETUDES IN VITRO
+                            # -----------------------------
+
+                            motifs_in_vitro = [
+                                r"\bin\s+vitro\b",
+                                r"\bcell[- ]lines?\b",
+                                r"\bcell[- ]cultures?\b",
+                                r"\bcultured\s+\w+\s+cells?\b",
+                                r"\bcell[- ]free\s+(?:system|assay|experiment)\b",
+                                r"\bcellular model\b"
+                            ]
+
+                            detection_in_vitro = any(
+                                re.search(motif, texte_detection)
+                                for motif in motifs_in_vitro
+                            )
+
+                            # -----------------------------
+                            # 2. ETUDES CHEZ L'HUMAIN
+                            # -----------------------------
+
+                            motifs_humains = [
+                                r"\bpatients?\b",
+                                r"\bhuman subjects\b",
+                                r"\bhealthy volunteers\b",
+                                r"\bhuman participants\b",
+                                r"\bclinical trial\b",
+                                r"\bclinical study\b",
+                                r"\brandomized controlled trial\b",
+                                r"\brandomised controlled trial\b",
+                                r"\bparticipants were enrolled\b"
+                            ]
+
+                            detection_humains = any(
+                                re.search(motif, texte_detection)
+                                for motif in motifs_humains
+                            )
+
+                            # -----------------------------
+                            # 3. ETUDES ANIMALES
+                            # -----------------------------
+
+                            motifs_animaux = [
+                                r"\banimal experiment\b",
+                                r"\banimal study\b",
+                                r"\banimal model\b",
+                                r"\bin vivo\b.{0,100}\b(?:rats?|mice|rabbits?|animals?)\b",
+                                r"\b(?:rats?|mice|rabbits?)\b.{0,100}\bin vivo\b",
+                                r"\b(?:rats?|mice|rabbits?)\s+(?:were|was)\s+(?:treated|injected|exposed|administered)\b"
+                            ]
+
+                            detection_animaux = any(
+                                re.search(motif, texte_detection)
+                                for motif in motifs_animaux
+                            )
+
+                            # Indication complémentaire de SUPP.AI
+                            if (
+                                article.get("animal_study") is True
+                                and re.search(
+                                    r"\b(?:rat|rats|mouse|mice|murine|rabbit|rabbits)\b",
+                                    texte_detection
+                                )
+                                and not re.search(
+                                    r"\b(?:cultured|cell line|cell culture)\b",
+                                    texte_detection
+                                )
+                            ):
+                                detection_animaux = True
+
+                            resume_disponible = bool(
+                                resume_pubmed.strip()
+                            )
+
+                            # Affichage prudent des résultats
+                            st.markdown("**Type d'étude :**")
+
+                            if detection_in_vitro:
+                                st.write("• In vitro : Oui")
+
+                            elif resume_disponible:
+                                st.write("• In vitro : Non détectée")
+
+                            else:
+                                st.write(
+                                    "• In vitro : À vérifier "
+                                    "(résumé indisponible)"
+                                )
+
+                            if detection_animaux:
+                                st.write("• Animal : Oui")
+
+                            elif resume_disponible:
+                                st.write("• Animal : Non détectée")
+
+                            else:
+                                st.write(
+                                    "• Animal : À vérifier "
+                                    "(résumé indisponible)"
+                                )
+
+                            if detection_humains:
+                                st.write("• Humain : Oui")
+
+                            elif resume_disponible:
+                                st.write("• Humain : Non détectée")
+
+                            else:
+                                st.write(
+                                    "• Humain : À vérifier "
+                                    "(résumé indisponible)"
+                                )
+
+                            # Alerte de rétractation
+                            if article.get("retraction"):
+                                st.error(
+                                    "⚠️ Attention : cet article "
+                                    "est signalé comme rétracté."
+                                )
+
+                            # Liens vers les publications
+                            if pmid:
+                                st.markdown(
+                                    f"[🔗 Consulter l'article sur PubMed]"
+                                    f"(https://pubmed.ncbi.nlm.nih.gov/{pmid}/)"
+                                )
+
+                            if doi:
+                                st.markdown(
+                                    f"[Consulter le DOI](https://doi.org/{doi})"
+                                )
+
+                            if resume_pubmed:
+                                st.write("**Résumé scientifique :**")
+                                st.write(resume_pubmed)
+
+                            else:
+                                st.info(
+                                    "Résumé PubMed indisponible. "
+                                    "La classification peut être incomplète."
+                                )
+
+                            # Extraits scientifiques disponibles
+                            for extrait in extraits:
+                                st.write(
+                                    "**Extrait scientifique :**",
+                                    extrait
+                                )
+
+                            st.markdown("---")
+
+    else:
+        st.info(
+            "La réponse de SUPP.AI ne contient pas "
+            "de liste d'interactions."
+        )
+
+# =====================================
+# FIN DES INTERACTIONS SUPP.AI
+# NE PAS MODIFIER LA SECTION SUIVANTE
+# =====================================
+
 
 # =====================================
 # AUDIT AUTOMATIQUE V3 — TROIS DISTINCTIONS
