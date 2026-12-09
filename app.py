@@ -3,7 +3,7 @@ import streamlit as st
 import pandas as pd
 import re
 import requests
-from audit_scientifique import auditer_toutes_les_plantes, recuperer_resumes_pubmed_batch
+from audit_scientifique import auditer_toutes_les_plantes, recuperer_resumes_pubmed_batch, analyser_etude
 st.set_page_config(
     page_title="PhytoInteractions",
     page_icon="🌿",
@@ -401,307 +401,30 @@ if st.button("Voir les interactions de cette plante"):
 
                                         texte_detection = texte_detection.lower()
                                         
-                                        motifs_in_vitro_confirmes = [
-                                            r"\bin\s+vitro\b",
-                                            r"\bcytologic(?:al)?\s+experiment\b",
-                                            r"\bcell[-\s]?lines?\b",
-                                            r"\bcell[-\s]?cultures?\b",
-                                            r"\bcell[-\s]?free\s+(?:system|assay|experiment)\b",
-                                            r"\bcultured\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\b",
-                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\s+(?:were|are|was|is)\s+(?:cultured|incubated)\b",
-                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?)\s+(?:were|are|was|is)\s+(?:treated|exposed|stimulated)\b"
-                                        ]
-
-                                        motifs_in_vitro_probables = [
-                                            r"\bcellular model\b",
-                                            r"\bcell-based assays?\b",
-                                            r"\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?|stem cells?)\b.{0,180}\b(?:apopt\w*|cell death|viabilit\w*|cytotoxic\w*|proliferat\w*|oxidative stress|protein expression|gene expression|activation|release|production|fluorescence)\b",
-                                            r"\b(?:apopt\w*|cell death|viabilit\w*|cytotoxic\w*|proliferat\w*|oxidative stress|protein expression|gene expression|activation|release|production|fluorescence)\b.{0,180}\b(?:cells?|neurons?|cardiomyocytes?|macrophages?|fibroblasts?|stem cells?)\b",
-                                            r"\b(?:isolated|dissociated)\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|cardiomyocytes?|macrophages?|stem cells?|nscs?)\b"
-                                        ]
-
-                                        motifs_ex_vivo_confirmes = [
-                                            r"\bex[\s-]?vivo\b"
-                                        ]
-
-                                        motifs_ex_vivo_indices = [
-                                            r"\b(?:freshly\s+)?(?:isolated|dissociated|harvested)\s+(?:[\w-]+\s+){0,5}(?:cells?|neurons?|macrophages?|cardiomyocytes?|fibroblasts?|stem cells?|nscs?|tissues?|organs?)\b",
-                                            r"\b(?:cells?|neurons?|macrophages?|cardiomyocytes?|fibroblasts?|stem cells?|nscs?|tissues?|organs?)\s+(?:were\s+)?(?:isolated|dissociated|harvested|excised)\b",
-                                            r"\b(?:tissues?|organs?)\s+(?:were\s+)?(?:excised|harvested|collected)\b"
-                                        ]
-
-                                        in_vitro_confirme = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_in_vitro_confirmes
+                                        # Classification simplifiée et commune au rapport d'audit V3.
+                                        classification = analyser_etude(
+                                            article,
+                                            etude,
+                                            resume_pubmed,
                                         )
-
-                                        in_vitro_probable = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_in_vitro_probables
-                                        )
-
-                                        ex_vivo_confirme = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_ex_vivo_confirmes
-                                        )
-
-                                        ex_vivo_probable = any(
-                                            re.search(motif, texte_detection, flags=re.IGNORECASE)
-                                            for motif in motifs_ex_vivo_indices
-                                        )
-
-
-                                        if in_vitro_confirme:
-                                            statut_in_vitro = "Oui — confirmé par le texte"
-                                        elif in_vitro_probable:
-                                            statut_in_vitro = "Probable"
-                                        elif not resume_pubmed_disponible:
-                                            statut_in_vitro = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            statut_in_vitro = "Non détectée"
-
-                                        st.write(
-                                            "**Étude in vitro :**",
-                                            statut_in_vitro
-                                        )
-
-                                        if ex_vivo_confirme:
-                                            statut_ex_vivo = "Oui — confirmé par le texte"
-                                        elif ex_vivo_probable:
-                                            statut_ex_vivo = "Oui — indices d'une étude ex vivo"
-                                        elif not resume_pubmed_disponible:
-                                            statut_ex_vivo = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            statut_ex_vivo = "Non détectée"
-
-                                        st.write(
-                                            "**Titre :**",
-                                            article.get("title", "Non précisé")
-                                        )
-
-                                        st.write(
-                                            "**Revue :**",
-                                            article.get("venue", "Non précisée")
-                                        )
-
-                                        texte_resume = resume_pubmed.lower()
-
-                                        texte_complet = (
-                                            article.get("title", "")
-                                            + " "
-                                            + resume_pubmed
-                                            + " "
-                                            + " ".join(
-                                                "".join(
-                                                    m.get("text", "")
-                                                    for m in phrase.get("spans", [])
-                                                )
-                                                for phrase in etude.get("sentences", [])
-                                            )
-                                        ).lower()
-
-                                        # =====================================
-                                        # CLASSIFICATION DES TYPES D'ETUDES
-                                        # =====================================
-
-                                        motifs_cellules_humaines = [
-                                            r"\bhuman(?:\s+[\w-]+){0,5}\s+(?:cells?|cell lines?|tissues?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
-                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+human\b",
-                                            r"\bhuman[- ]derived\s+(?:cells?|cell lines?|tissues?)\b"
-                                        ]
-
-                                        motifs_cellules_animales = [
-                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)(?:\s+[\w-]+){0,5}\s+(?:cells?|cell lines?|tissues?|stem cells?|macrophages?|neurons?|fibroblasts?|nscs?)\b",
-                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                            r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)[- ]derived\s+(?:cells?|cell lines?|tissues?)\b"
-                                        ]
-
-                                        detection_cellules_humaines = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_cellules_humaines
-                                        )
-
-                                        detection_cellules_animales = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_cellules_animales
-                                        )
-                                        detection_cellules = (
-                                            in_vitro_confirme
-                                            or in_vitro_probable
-                                            or ex_vivo_confirme
-                                            or ex_vivo_probable
-                                        )
-                                        mots_humains = [
-                                            "patients",
-                                            "patient",
-                                            "human subjects",
-                                            "healthy volunteers",
-                                            "human volunteers",
-                                            "clinical trial",
-                                            "clinical study",
-                                            "randomized controlled trial",
-                                            "randomised controlled trial",
-                                            "human participants",
-                                            "study participants",
-                                            "patients with",
-                                            "healthy subjects",
-                                            "individuals enrolled",
-                                            "hospitalized patients"
-                                        ]
-                                        detection_humains = any(
-                                            mot in texte_complet
-                                            for mot in mots_humains
-                                        )
-                                        motifs_animaux_confirmes = [
-                                            r"\banimal experiments?\b",
-                                            r"\banimal studies?\b",
-                                            r"\banimal models?\b",
-                                            r"\b(?:rat|rats|mouse|mice|rabbit|rabbits)\s+models?\b",
-                                            r"\b(?:rats?|mice|rabbits?|animals?)\s+(?:(?:were|was)\s+)?(?:randomly\s+)?(?:divided|assigned|treated|injected|exposed|fed|administered|sacrificed|underwent)\b",
-                                            r"\b(?:induced|injected|administered|treated|exposed)\b.{0,80}\b(?:in|into)\s+(?:the\s+)?(?:rats?|mice|rabbits?|animals?)\b",
-                                            r"\b(?:micro)?injected\s+into\b.{0,80}\b(?:of|in)\s+(?:the\s+)?(?:rats?|mice|rabbits?|animals?)\b",
-                                            r"\bin vivo\b.{0,100}\b(?:rats?|mice|rabbits?|animals?)\b",
-                                            r"\b(?:rats?|mice|rabbits?|animals?)\b.{0,100}\bin vivo\b"
-                                        ]
-                                       
-                                        motifs_modele_cellulaire_animal = [
-                                            r"\bcultured\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                            r"\b(?:isolated|dissociated|harvested)\s+(?:[\w-]+\s+){0,5}(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                            r"\b(?:cells?|tissues?)\s+(?:derived|isolated|obtained)\s+from\s+(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b"
-                                        ]
-
-                                        modele_cellulaire_animal = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_modele_cellulaire_animal
-                                        )
-
-                                        detection_animaux_confirmee = any(
-                                            re.search(motif, texte_complet)
-                                            for motif in motifs_animaux_confirmes
-                                        )
-
-                                        espece_animale_presente = bool(
-                                            re.search(
-                                                r"\b(?:mouse|mice|murine|rat|rats|rabbit|rabbits)\b",
-                                                texte_complet
-                                            )
-                                        )
-
-                                        detection_animaux_probable = (
-                                            not detection_animaux_confirmee
-                                            and article.get("animal_study") is True
-                                            and espece_animale_presente
-                                            and not modele_cellulaire_animal
-                                        )
-
-                                        detection_animaux = (
-                                            detection_animaux_confirmee
-                                            or detection_animaux_probable
-                                        )
-
-                                        if detection_animaux_confirmee:
-                                            animal = "Oui — confirmé par le texte"
-                                        elif detection_animaux_probable:
-                                            animal = "Oui probable — signal SUPP.AI à vérifier"
-                                        elif not resume_pubmed_disponible:
-                                            animal = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            animal = "Non détecté"
-                                        if detection_humains:
-                                            humain = "Oui probable — participants humains"
-                                        elif detection_cellules_humaines:
-                                            humain = "Non — modèle cellulaire d'origine humaine"
-                                        elif not resume_pubmed_disponible:
-                                            humain = "À vérifier — résumé PubMed indisponible"
-                                        else:
-                                            humain = "Non détecté"
-                                        if article.get("clinical_study") is True:
-                                            clinique = "Oui — indiqué par SUPP.AI"
-
-                                        elif any(
-                                            mot in texte_complet
-                                            for mot in [
-                                                "clinical trial",
-                                                "randomized controlled trial",
-                                                "randomised controlled trial",
-                                                "clinical study"
-                                            ]
-                                        ):
-                                            clinique = "Oui probable — indice textuel"
-
-                                        else:
-                                            clinique = "Non renseigné"
 
                                         st.write(
                                             "**Étude chez l'humain :**",
-                                            humain
+                                            classification["humain"],
                                         )
-
                                         st.write(
                                             "**Étude animale :**",
-                                            animal
+                                            classification["animal"],
+                                        )
+                                        st.write(
+                                            "**Étude in vitro :**",
+                                            classification["statut_in_vitro"],
                                         )
 
-                                        st.write(
-                                            "**Étude clinique :**",
-                                            clinique
-                                        )
-                                        st.write(
-                                            "**Étude ex vivo :**",
-                                            statut_ex_vivo
-                                        )
                                         if not resume_pubmed_disponible:
                                             st.warning(
                                                 "Résumé PubMed indisponible : "
-                                                "les classifications peuvent être "
-                                                "incomplètes."
-                                            )
-
-                                        if in_vitro_confirme:
-                                            st.info(
-                                                "Type d'étude : expérience "
-                                                "in vitro détectée."
-                                            )
-                                        elif in_vitro_probable:
-                                            st.info(
-                                                "Type d'étude : indices possibles "
-                                                "d'une expérience in vitro."
-                                            )
-
-                                        if ex_vivo_confirme:
-                                            st.info(
-                                                "Type d'étude : ex vivo indiqué "
-                                                "explicitement dans le texte."
-                                            )
-                                        elif ex_vivo_probable:
-                                            st.info(
-                                                "Type d'étude : indices d'une "
-                                                "étude ex vivo."
-                                            )
-
-                                        if detection_animaux:
-                                            st.info(
-                                                "Type d'étude : présence d'indices "
-                                                "d'une expérimentation animale."
-                                            )
-
-                                        if detection_humains:
-                                            st.info(
-                                                "Type d'étude : présence d'indices "
-                                                "de recherche chez l'humain."
-                                            )
-
-                                        if not any([
-                                            in_vitro_confirme,
-                                            in_vitro_probable,
-                                            ex_vivo_confirme,
-                                            ex_vivo_probable,
-                                            detection_animaux,
-                                            detection_humains
-                                        ]):
-                                            st.info(
-                                                "Type d'étude : indéterminé "
-                                                "avec les informations disponibles."
+                                                "les classifications peuvent être incomplètes."
                                             )
 
                                         if article.get("retraction"):
@@ -837,36 +560,18 @@ if "rapport_audit_phyto_v3" in st.session_state:
             f"{len(rapport_audit)} ligne(s) au total, dont les interactions sans étude détaillée."
         )
 
-        # Affichage simplifié pour les utilisateurs ; le CSV conserve toutes les colonnes.
-        colonnes_affichage = [
-            "Titre",
-            "Année",
-            "PMID",
-            "DOI",
-            "Chez l'humain",
-            "Animale",
-            "In vitro",
-            "Plantes associées",
-            "Substances associées",
-            "État de l'audit",
-            "Points à vérifier",
+        # Vue simplifiée pour l'utilisateur : conserver les informations utiles
+        # à la lecture, sans supprimer les détails du rapport CSV téléchargeable.
+        colonnes_utiles = [
+            "Titre", "Année", "Humain", "Animal", "In vitro",
+            "Plantes associées", "Interactions SUPP.AI",
+            "État de l'audit", "Points à vérifier",
         ]
-        colonnes_disponibles = [
-            colonne for colonne in colonnes_affichage
-            if colonne in rapport_audit.columns
-        ]
+        colonnes_affichees = [c for c in colonnes_utiles if c in rapport_audit.columns]
 
-        def preparer_affichage_audit(donnees):
-            affichage = donnees.loc[:, colonnes_disponibles].copy()
-            affichage = affichage.rename(columns={
-                "Chez l'humain": "Humain",
-                "Animale": "Animal",
-            })
-            return affichage
-
-        st.subheader("Rapport simplifié — publications uniques")
+        st.subheader("Résultats de l'audit")
         st.dataframe(
-            preparer_affichage_audit(rapport_audit),
+            rapport_audit[colonnes_affichees],
             use_container_width=True,
             hide_index=True,
             height=520,
@@ -875,7 +580,7 @@ if "rapport_audit_phyto_v3" in st.session_state:
         if not cas_a_verifier.empty:
             with st.expander("Afficher uniquement les cas à examiner", expanded=True):
                 st.dataframe(
-                    preparer_affichage_audit(cas_a_verifier),
+                    cas_a_verifier[[c for c in colonnes_utiles if c in cas_a_verifier.columns]],
                     use_container_width=True,
                     hide_index=True,
                 )
@@ -885,7 +590,7 @@ if "rapport_audit_phyto_v3" in st.session_state:
         if not cas_information.empty:
             with st.expander("Afficher les informations sans anomalie confirmée"):
                 st.dataframe(
-                    preparer_affichage_audit(cas_information),
+                    cas_information,
                     use_container_width=True,
                     hide_index=True,
                 )
