@@ -17,11 +17,19 @@ st.subheader("Base de données des interactions plantes médicinales – médica
 plantes = pd.read_csv("plantes.csv")
 interactions = pd.read_csv("interactions.csv")
 
+# Catalogue élargi : il peut grandir sans lancer l'audit scientifique sur
+# toutes les plantes qui n'ont pas encore d'interactions documentées.
+try:
+    catalogue_plantes = pd.read_csv("catalogue_plantes.csv")
+except FileNotFoundError:
+    catalogue_plantes = plantes.copy()
+
 # Tableau de bord
 col1, col2 = st.columns(2)
 
-col1.metric("Plantes enregistrées", len(plantes))
+col1.metric("Plantes au catalogue", len(catalogue_plantes))
 col2.metric("Interactions enregistrées", len(interactions))
+st.caption("La présence d’une plante au catalogue ne signifie pas qu’une interaction est établie ni qu’elle est sans risque.")
 
 st.divider()
 
@@ -75,16 +83,14 @@ if gravite_choisie != "Toutes":
 if terme:
     mots = terme.strip().lower().split()
 
-    # Recherche des noms scientifiques correspondant au nom commun
-    plantes_trouvees = plantes[
-        plantes["nom_commun"].astype(str).str.lower().str.contains(
-            terme.strip(), na=False, regex=False
-        )
-        |
-        plantes["nom_scientifique"].astype(str).str.lower().str.contains(
-            terme.strip(), na=False, regex=False
-        )
-    ]
+    # Recherche dans le catalogue : nom commun, nom scientifique et synonymes.
+    masque_plantes = pd.Series(False, index=catalogue_plantes.index)
+    for colonne_nom in ["nom_commun", "nom_scientifique", "synonymes_recherche"]:
+        if colonne_nom in catalogue_plantes.columns:
+            masque_plantes = masque_plantes | catalogue_plantes[colonne_nom].astype(str).str.contains(
+                terme.strip(), case=False, na=False, regex=False
+            )
+    plantes_trouvees = catalogue_plantes[masque_plantes]
 
     noms_scientifiques = (
         plantes_trouvees["nom_scientifique"]
