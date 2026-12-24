@@ -131,6 +131,17 @@ else:
             if "synonymes_recherche" not in catalogue_plantes.columns:
                catalogue_plantes["synonymes_recherche"] = ""
 
+
+# Registre des plantes sans interaction clairement identifiée
+try:
+    plantes_sans_interaction = pd.read_csv(
+        "plantes_sans_interaction_identifiee.csv",
+        dtype=str
+    ).fillna("")
+except FileNotFoundError:
+    plantes_sans_interaction = pd.DataFrame()
+
+
 # Tableau de bord
 col1, col2 = st.columns(2)
 
