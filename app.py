@@ -176,7 +176,7 @@ st.dataframe(
             use_container_width=True,
             hide_index=True
         )
-    else:
+else:
         st.warning(
             "Le fichier des plantes sans interaction "
             "identifiée n'a pas été trouvé."
