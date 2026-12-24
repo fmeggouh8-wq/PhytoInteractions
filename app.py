@@ -128,6 +128,8 @@ else:
 
             if plante["note"]:
                 st.caption(str(plante["note"]))
+            if "synonymes_recherche" not in catalogue_plantes.columns:
+               catalogue_plantes["synonymes_recherche"] = ""
 
 # Tableau de bord
 col1, col2 = st.columns(2)
@@ -166,7 +168,13 @@ terme = st.text_input(
 # Filtre par gravité
 st.subheader("Filtrer par gravité")
 
-gravites = ["Toutes", "Élevée", "Modérée", "Faible"]
+gravites = [
+    "Toutes",
+    "Élevée",
+    "Modérée",
+    "Faible",
+    "À déterminer"
+]
 
 gravite_choisie = st.selectbox(
     "Choisir un niveau de gravité",
