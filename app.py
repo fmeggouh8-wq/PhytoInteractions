@@ -171,7 +171,7 @@ st.info(
     "être limitées."
 )
 
-        st.dataframe(
+st.dataframe(
             plantes_sans_interaction,
             use_container_width=True,
             hide_index=True
