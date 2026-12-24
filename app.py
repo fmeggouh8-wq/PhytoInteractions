@@ -23,6 +23,111 @@ try:
     catalogue_plantes = pd.read_csv("catalogue_plantes.csv")
 except FileNotFoundError:
     catalogue_plantes = plantes.copy()
+# ============================================================
+# CATALOGUE PUBLIC DES PLANTES
+# ============================================================
+
+st.markdown("---")
+st.header("🌿 Catalogue des plantes médicinales")
+
+if catalogue_plantes.empty:
+    st.warning("Le catalogue est vide.")
+else:
+    # Colonnes facultatives : évite les erreurs si certaines
+    # informations ne sont pas encore renseignées.
+    colonnes = [
+        "id", "nom_scientifique", "nom_commun",
+        "synonymes_recherche", "partie_utilisee",
+        "preparation", "tradition",
+        "statut_botanique", "statut_usage_public", "note"
+    ]
+
+    for colonne in colonnes:
+        if colonne not in catalogue_plantes.columns:
+            catalogue_plantes[colonne] = ""
+
+    catalogue = catalogue_plantes.copy().fillna("")
+
+    # Recherche générale
+    recherche_catalogue = st.text_input(
+        "Rechercher une plante",
+        placeholder="Nom commun, nom scientifique ou synonyme..."
+    )
+
+    # Filtre par tradition
+    traditions = sorted([
+        str(x) for x in catalogue["tradition"].unique()
+        if str(x).strip()
+    ])
+
+    choix_tradition = st.selectbox(
+        "Filtrer par tradition",
+        ["Toutes les traditions"] + traditions,
+        key="filtre_tradition_catalogue"
+    )
+
+    # Application des filtres
+    if choix_tradition != "Toutes les traditions":
+        catalogue = catalogue[
+            catalogue["tradition"] == choix_tradition
+        ]
+
+    if recherche_catalogue.strip():
+        terme = recherche_catalogue.strip().lower()
+
+        colonnes_recherche = [
+            "nom_scientifique", "nom_commun", "synonymes_recherche"
+        ]
+
+        masque = catalogue[colonnes_recherche].astype(str).apply(
+            lambda colonne: colonne.str.lower().str.contains(
+                terme, regex=False, na=False
+            )
+        ).any(axis=1)
+
+        catalogue = catalogue[masque]
+
+    st.caption(f"{len(catalogue)} plante(s) trouvée(s)")
+
+    # Affichage des fiches
+    for _, plante in catalogue.sort_values(
+        "nom_commun"
+    ).iterrows():
+
+        titre = (
+            f"{plante['nom_commun']} "
+            f"({plante['nom_scientifique']})"
+        )
+
+        with st.expander(titre):
+
+            if plante["partie_utilisee"]:
+                st.write("**Partie utilisée :**",
+                         plante["partie_utilisee"])
+
+            if plante["preparation"]:
+                st.write("**Préparations :**",
+                         plante["preparation"])
+
+            if plante["tradition"]:
+                st.write("**Tradition :**",
+                         plante["tradition"])
+
+            if plante["synonymes_recherche"]:
+                st.write("**Autres noms recherchables :**",
+                         plante["synonymes_recherche"])
+
+            if plante["statut_botanique"]:
+                st.caption(
+                    "Statut botanique : "
+                    + str(plante["statut_botanique"])
+                )
+
+            if plante["statut_usage_public"]:
+                st.info(str(plante["statut_usage_public"]))
+
+            if plante["note"]:
+                st.caption(str(plante["note"]))
 
 # Tableau de bord
 col1, col2 = st.columns(2)
