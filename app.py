@@ -132,13 +132,14 @@ else:
                catalogue_plantes["synonymes_recherche"] = ""
 
 
-    # Registre des plantes sans interaction clairement identifiée
-    try:
+
+# Registre des plantes sans interaction connue
+try:
     plantes_sans_interaction = pd.read_csv(
         "plantes_sans_interaction_identifiee.csv",
         dtype=str
     ).fillna("")
-    except FileNotFoundError:
+except FileNotFoundError:
     plantes_sans_interaction = pd.DataFrame()
 
 
