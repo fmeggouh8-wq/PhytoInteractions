@@ -162,13 +162,13 @@ with st.expander(
             len(plantes_sans_interaction)
         )
 
-        st.info(
-            "Aucune interaction claire n'a été retenue "
-            "dans le premier triage. Cela ne signifie pas "
-            "que ces plantes sont sans risque. "
-            "Ce registre constitue aussi une base pour "
-            "de futures recherches scientifiques."
-        )
+st.info(
+    "Aucune interaction médicamenteuse connue n'est "
+    "actuellement enregistrée dans PhytoInteractions "
+    "pour ces plantes. Cela ne signifie pas qu'elles "
+    "sont sans risque : les données disponibles peuvent "
+    "être limitées."
+)
 
         st.dataframe(
             plantes_sans_interaction,
