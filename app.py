@@ -171,16 +171,37 @@ st.info(
     "être limitées."
 )
 
-st.dataframe(
+
+# Plantes sans interaction médicamenteuse connue
+with st.expander(
+    "🌱 Plantes sans interaction médicamenteuse connue",
+    expanded=False
+):
+    if not plantes_sans_interaction.empty:
+        st.metric(
+            "Plantes répertoriées",
+            len(plantes_sans_interaction)
+        )
+
+        st.info(
+            "Aucune interaction médicamenteuse connue n'est "
+            "actuellement enregistrée dans PhytoInteractions "
+            "pour ces plantes. Cela ne signifie pas qu'elles "
+            "sont sans risque : les données disponibles peuvent "
+            "être limitées."
+        )
+
+        st.dataframe(
             plantes_sans_interaction,
             use_container_width=True,
             hide_index=True
         )
-else:
+    else:
         st.warning(
             "Le fichier des plantes sans interaction "
             "identifiée n'a pas été trouvé."
         )
+
 
 
 # Recherche
