@@ -151,6 +151,37 @@ st.caption("La présence d’une plante au catalogue ne signifie pas qu’une in
 
 st.divider()
 
+# Plantes sans interaction clairement identifiée
+with st.expander(
+    "🌱 Plantes sans interaction identifiée – Pistes de recherche",
+    expanded=False
+):
+    if not plantes_sans_interaction.empty:
+        st.metric(
+            "Plantes répertoriées",
+            len(plantes_sans_interaction)
+        )
+
+        st.info(
+            "Aucune interaction claire n'a été retenue "
+            "dans le premier triage. Cela ne signifie pas "
+            "que ces plantes sont sans risque. "
+            "Ce registre constitue aussi une base pour "
+            "de futures recherches scientifiques."
+        )
+
+        st.dataframe(
+            plantes_sans_interaction,
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        st.warning(
+            "Le fichier des plantes sans interaction "
+            "identifiée n'a pas été trouvé."
+        )
+
+
 # Recherche
 st.header("🔎 Recherche d'interactions")
 st.markdown("""
