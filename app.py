@@ -153,7 +153,7 @@ st.divider()
 
 # Plantes sans interaction clairement identifiée
 with st.expander(
-    "🌱 Plantes sans interaction identifiée – Pistes de recherche",
+    "🌱 Plantes sans interaction médicamenteuse connue",
     expanded=False
 ):
     if not plantes_sans_interaction.empty:
