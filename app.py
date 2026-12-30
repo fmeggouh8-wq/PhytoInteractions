@@ -1,351 +1,205 @@
-
 import streamlit as st
 import pandas as pd
 import re
 import requests
 from audit_scientifique import auditer_toutes_les_plantes, recuperer_resumes_pubmed_batch
-st.set_page_config(
-    page_title="PhytoInteractions",
-    page_icon="🌿",
-    layout="wide"
-)
 
+st.set_page_config(page_title="PhytoInteractions", page_icon="🌿", layout="wide")
 st.title("🌿 PhytoInteractions")
-st.subheader("Base de données des interactions plantes médicinales – médicaments")
-
-# Chargement des données
-plantes = pd.read_csv("plantes.csv")
-interactions = pd.read_csv("interactions.csv")
-
-# Catalogue élargi : il peut grandir sans lancer l'audit scientifique sur
-# toutes les plantes qui n'ont pas encore d'interactions documentées.
-try:
-    catalogue_plantes = pd.read_csv("catalogue_plantes.csv")
-except FileNotFoundError:
-    catalogue_plantes = plantes.copy()
-# ============================================================
-# CATALOGUE PUBLIC DES PLANTES
-# ============================================================
-
-st.markdown("---")
-st.header("🌿 Catalogue des plantes médicinales")
-
-if catalogue_plantes.empty:
-    st.warning("Le catalogue est vide.")
-else:
-    # Colonnes facultatives : évite les erreurs si certaines
-    # informations ne sont pas encore renseignées.
-    colonnes = [
-        "id", "nom_scientifique", "nom_commun",
-        "synonymes_recherche", "partie_utilisee",
-        "preparation", "tradition",
-        "statut_botanique", "statut_usage_public", "note"
-    ]
-
-    for colonne in colonnes:
-        if colonne not in catalogue_plantes.columns:
-            catalogue_plantes[colonne] = ""
-
-    catalogue = catalogue_plantes.copy().fillna("")
-
-    # Recherche générale
-    recherche_catalogue = st.text_input(
-        "Rechercher une plante",
-        placeholder="Nom commun, nom scientifique ou synonyme..."
-    )
-
-    # Filtre par tradition
-    traditions = sorted([
-        str(x) for x in catalogue["tradition"].unique()
-        if str(x).strip()
-    ])
-
-    choix_tradition = st.selectbox(
-        "Filtrer par tradition",
-        ["Toutes les traditions"] + traditions,
-        key="filtre_tradition_catalogue"
-    )
-
-    # Application des filtres
-    if choix_tradition != "Toutes les traditions":
-        catalogue = catalogue[
-            catalogue["tradition"] == choix_tradition
-        ]
-
-    if recherche_catalogue.strip():
-        terme = recherche_catalogue.strip().lower()
-
-        colonnes_recherche = [
-            "nom_scientifique", "nom_commun", "synonymes_recherche"
-        ]
-
-        masque = catalogue[colonnes_recherche].astype(str).apply(
-            lambda colonne: colonne.str.lower().str.contains(
-                terme, regex=False, na=False
-            )
-        ).any(axis=1)
-
-        catalogue = catalogue[masque]
-
-    st.caption(f"{len(catalogue)} plante(s) trouvée(s)")
-
-    # Affichage des fiches
-    for _, plante in catalogue.sort_values(
-        "nom_commun"
-    ).iterrows():
-
-        titre = (
-            f"{plante['nom_commun']} "
-            f"({plante['nom_scientifique']})"
-        )
-
-        with st.expander(titre):
-
-            if plante["partie_utilisee"]:
-                st.write("**Partie utilisée :**",
-                         plante["partie_utilisee"])
-
-            if plante["preparation"]:
-                st.write("**Préparations :**",
-                         plante["preparation"])
-
-            if plante["tradition"]:
-                st.write("**Tradition :**",
-                         plante["tradition"])
-
-            if plante["synonymes_recherche"]:
-                st.write("**Autres noms recherchables :**",
-                         plante["synonymes_recherche"])
-
-            if plante["statut_botanique"]:
-                st.caption(
-                    "Statut botanique : "
-                    + str(plante["statut_botanique"])
-                )
-
-            if plante["statut_usage_public"]:
-                st.info(str(plante["statut_usage_public"]))
-
-            if plante["note"]:
-                st.caption(str(plante["note"]))
-            if "synonymes_recherche" not in catalogue_plantes.columns:
-               catalogue_plantes["synonymes_recherche"] = ""
-
-
-
-# Registre des plantes sans interaction connue
-try:
-    plantes_sans_interaction = pd.read_csv(
-        "plantes_sans_interaction_identifiee.csv",
-        dtype=str
-    ).fillna("")
-except FileNotFoundError:
-    plantes_sans_interaction = pd.DataFrame()
-
-
-# Tableau de bord
-col1, col2 = st.columns(2)
-
-col1.metric("Plantes au catalogue", len(catalogue_plantes))
-col2.metric("Interactions enregistrées", len(interactions))
-st.caption("La présence d’une plante au catalogue ne signifie pas qu’une interaction est établie ni qu’elle est sans risque.")
-
-st.divider()
-
-# Plantes sans interaction clairement identifiée
-with st.expander(
-    "🌱 Plantes sans interaction médicamenteuse connue",
-    expanded=False
-):
-    if not plantes_sans_interaction.empty:
-        st.metric(
-            "Plantes répertoriées",
-            len(plantes_sans_interaction)
-        )
-
-st.info(
-    "Aucune interaction médicamenteuse connue n'est "
-    "actuellement enregistrée dans PhytoInteractions "
-    "pour ces plantes. Cela ne signifie pas qu'elles "
-    "sont sans risque : les données disponibles peuvent "
-    "être limitées."
+st.subheader("Catalogue et associations entre plantes médicinales et médicaments")
+st.markdown(
+    "PhytoInteractions est un outil de repérage et d'orientation documentaire. "
+    "Les références permettent à chacun d'approfondir les associations qui l'intéressent."
 )
 
+# ------------------------------------------------------------
+# Chargement robuste des fichiers principaux
+# ------------------------------------------------------------
+def charger_csv(nom, colonnes=None):
+    try:
+        df = pd.read_csv(nom, dtype=str).fillna("")
+    except FileNotFoundError:
+        df = pd.DataFrame(columns=colonnes or [])
+    return df
 
-# Plantes sans interaction médicamenteuse connue
-with st.expander(
-    "🌱 Plantes sans interaction médicamenteuse connue",
-    expanded=False
-):
-    if not plantes_sans_interaction.empty:
-        st.metric(
-            "Plantes répertoriées",
-            len(plantes_sans_interaction)
-        )
-
-        st.info(
-            "Aucune interaction médicamenteuse connue n'est "
-            "actuellement enregistrée dans PhytoInteractions "
-            "pour ces plantes. Cela ne signifie pas qu'elles "
-            "sont sans risque : les données disponibles peuvent "
-            "être limitées."
-        )
-
-        st.dataframe(
-            plantes_sans_interaction,
-            use_container_width=True,
-            hide_index=True
-        )
-    else:
-        st.warning(
-            "Le fichier des plantes sans interaction "
-            "identifiée n'a pas été trouvé."
-        )
-
-
-
-# Recherche
-st.header("🔎 Recherche d'interactions")
-st.markdown("""
-### 🎨 Légende des niveaux de gravité
-
-<span style="background-color:#ffcccc; padding:5px 10px;">
-Gravité élevée
-</span>
-
-<span style="background-color:#ffe5b4; padding:5px 10px;">
-Gravité modérée
-</span>
-
-<span style="background-color:#d4edda; padding:5px 10px;">
-Gravité faible
-</span>
-
-<span style="background-color:#e0e0e0; padding:5px 10px;">
-Gravité à déterminer
-</span>
-""", unsafe_allow_html=True)
-terme = st.text_input(
-    "Entrez le nom d'une plante ou d'un médicament"
-)
-
-# Filtre par gravité
-st.subheader("Filtrer par gravité")
-
-gravites = [
-    "Toutes",
-    "Élevée",
-    "Modérée",
-    "Faible",
-    "À déterminer"
+COLONNES_PLANTES = [
+    "id", "nom_scientifique", "nom_commun", "partie_utilisee",
+    "preparation", "tradition", "synonymes_recherche"
+]
+COLONNES_INTERACTIONS = [
+    "id", "plante", "medicament", "type_interaction", "mecanisme",
+    "effet", "gravite", "niveau_preuve", "reference", "classe_preuve"
 ]
 
-gravite_choisie = st.selectbox(
-    "Choisir un niveau de gravité",
-    gravites
+plantes = charger_csv("plantes.csv", COLONNES_PLANTES)
+interactions = charger_csv("interactions.csv", COLONNES_INTERACTIONS)
+catalogue_plantes = charger_csv("catalogue_plantes.csv", COLONNES_PLANTES)
+if catalogue_plantes.empty and not plantes.empty:
+    catalogue_plantes = plantes.copy()
+
+# Colonnes facultatives : les fichiers peuvent être enrichis progressivement.
+for col in COLONNES_PLANTES + ["statut_botanique", "statut_usage_public", "note"]:
+    if col not in catalogue_plantes.columns:
+        catalogue_plantes[col] = ""
+for col in COLONNES_INTERACTIONS:
+    if col not in interactions.columns:
+        interactions[col] = ""
+
+catalogue_plantes = catalogue_plantes.fillna("")
+interactions = interactions.fillna("")
+
+# Référentiel de noms : permet de retrouver une interaction par nom commun,
+# nom scientifique ou synonyme sans imposer de validation taxonomique dans l'app.
+correspondances_noms = {}
+for _, p in catalogue_plantes.iterrows():
+    noms = [p.get("nom_scientifique", ""), p.get("nom_commun", "")]
+    noms += re.split(r"[;,|]", str(p.get("synonymes_recherche", "")))
+    for nom in noms:
+        nom = str(nom).strip().casefold()
+        if nom:
+            correspondances_noms[nom] = [
+                str(p.get("nom_scientifique", "")).strip(),
+                str(p.get("nom_commun", "")).strip()
+            ]
+
+# ------------------------------------------------------------
+# Vue d'ensemble
+# ------------------------------------------------------------
+col1, col2 = st.columns(2)
+col1.metric("Plantes au catalogue", len(catalogue_plantes))
+col2.metric("Associations enregistrées", len(interactions))
+st.caption(
+    "Une association répertoriée est une piste documentaire, pas une conclusion "
+    "automatique sur sa validité, son importance clinique ou son niveau de risque. "
+    "L'absence d'une association dans la base ne garantit pas l'absence d'interaction."
+)
+st.divider()
+
+# ------------------------------------------------------------
+# Catalogue public
+# ------------------------------------------------------------
+st.header("🌿 Catalogue des plantes médicinales")
+if catalogue_plantes.empty:
+    st.warning("Le catalogue est vide. Vérifiez le fichier catalogue_plantes.csv ou plantes.csv.")
+else:
+    c1, c2 = st.columns([2, 1])
+    with c1:
+        recherche_catalogue = st.text_input(
+            "Rechercher une plante",
+            placeholder="Nom commun, nom scientifique ou synonyme...",
+            key="recherche_catalogue"
+        )
+    traditions = sorted(x for x in catalogue_plantes["tradition"].astype(str).unique() if x.strip())
+    with c2:
+        choix_tradition = st.selectbox(
+            "Tradition", ["Toutes"] + traditions, key="filtre_tradition_catalogue"
+        )
+    vue_catalogue = catalogue_plantes.copy()
+    if choix_tradition != "Toutes":
+        vue_catalogue = vue_catalogue[vue_catalogue["tradition"] == choix_tradition]
+    if recherche_catalogue.strip():
+        q = recherche_catalogue.strip()
+        masque = pd.Series(False, index=vue_catalogue.index)
+        for col in ["nom_commun", "nom_scientifique", "synonymes_recherche"]:
+            masque |= vue_catalogue[col].astype(str).str.contains(q, case=False, regex=False, na=False)
+        vue_catalogue = vue_catalogue[masque]
+    st.caption(f"{len(vue_catalogue)} plante(s) trouvée(s)")
+    for _, p in vue_catalogue.sort_values("nom_commun", kind="stable").iterrows():
+        nom_commun = str(p.get("nom_commun", "")).strip()
+        nom_sci = str(p.get("nom_scientifique", "")).strip()
+        titre = nom_commun or nom_sci or "Plante sans nom renseigné"
+        if nom_sci and nom_sci.casefold() not in titre.casefold():
+            titre += f" ({nom_sci})"
+        with st.expander(titre):
+            for colonne, libelle in [
+                ("partie_utilisee", "Partie utilisée"),
+                ("preparation", "Préparations"),
+                ("tradition", "Tradition"),
+                ("synonymes_recherche", "Autres noms recherchables")
+            ]:
+                valeur = str(p.get(colonne, "")).strip()
+                if valeur:
+                    st.write(f"**{libelle} :** {valeur}")
+            # Afficher les associations liées à la plante, si elles existent.
+            alias = [nom_commun, nom_sci]
+            alias += re.split(r"[;,|]", str(p.get("synonymes_recherche", "")))
+            alias = [x.strip() for x in alias if x.strip()]
+            if alias and not interactions.empty:
+                masque_assoc = interactions["plante"].astype(str).apply(
+                    lambda x: any(a.casefold() in x.casefold() for a in alias)
+                )
+                assoc = interactions[masque_assoc]
+                if not assoc.empty:
+                    st.markdown("**Associations présentes dans la base :**")
+                    st.dataframe(
+                        assoc[[c for c in ["plante", "medicament", "effet", "reference"] if c in assoc.columns]],
+                        use_container_width=True, hide_index=True
+                    )
+
+# ------------------------------------------------------------
+# Plantes sans interaction identifiée dans les sources consultées
+# ------------------------------------------------------------
+plantes_sans_interaction = charger_csv("plantes_sans_interaction_identifiee.csv")
+with st.expander("🌱 Plantes sans interaction identifiée dans les sources consultées"):
+    if not plantes_sans_interaction.empty:
+        st.info(
+            "Aucune association n'est actuellement enregistrée pour ces plantes dans les sources "
+            "intégrées à PhytoInteractions. Cela ne signifie pas qu'elles sont sans risque."
+        )
+        st.dataframe(plantes_sans_interaction, use_container_width=True, hide_index=True)
+    else:
+        st.caption("Aucune liste distincte n'est actuellement chargée.")
+
+# ------------------------------------------------------------
+# Recherche d'associations : plante OU médicament
+# ------------------------------------------------------------
+st.divider()
+st.header("🔎 Rechercher une association")
+st.caption("La recherche fonctionne dans les deux sens : nom d'une plante ou nom d'un médicament.")
+terme = st.text_input(
+    "Nom de la plante ou du médicament",
+    placeholder="Ex. Ginkgo biloba, millepertuis, warfarine...",
+    key="recherche_interactions"
 )
 
-# Préparation des données
 resultat = interactions.copy()
+if terme.strip():
+    q = terme.strip().casefold()
+    termes_recherche = {q}
+    # Si la requête correspond à un nom du catalogue, ajouter ses autres noms.
+    for cle, noms in correspondances_noms.items():
+        if q == cle or q in cle:
+            termes_recherche.update(x.casefold() for x in noms if x)
+    masque = pd.Series(False, index=resultat.index)
+    for valeur in termes_recherche:
+        masque |= resultat["plante"].astype(str).str.casefold().str.contains(valeur, regex=False, na=False)
+        masque |= resultat["medicament"].astype(str).str.casefold().str.contains(valeur, regex=False, na=False)
+    resultat = resultat[masque]
 
-# Application du filtre de gravité
-if gravite_choisie != "Toutes":
-    resultat = resultat[
-        resultat["gravite"]
-        .astype(str)
-        .str.contains(gravite_choisie, case=False, na=False)
-    ]
+if not terme.strip():
+    st.info("Saisissez un nom pour afficher les associations correspondantes.")
+elif resultat.empty:
+    st.warning("Aucune association correspondante n'est enregistrée dans la base.")
+else:
+    st.success(f"{len(resultat)} association(s) trouvée(s).")
+    colonnes_resume = [c for c in ["plante", "medicament", "type_interaction", "effet", "gravite", "niveau_preuve"] if c in resultat.columns]
+    st.dataframe(resultat[colonnes_resume], use_container_width=True, hide_index=True)
+    st.subheader("Détails et références")
+    for _, ligne in resultat.iterrows():
+        with st.expander(f"🌿 {ligne['plante']} — 💊 {ligne['medicament']}"):
+            for colonne, libelle in [
+                ("type_interaction", "Type d'association"),
+                ("mecanisme", "Mécanisme rapporté"),
+                ("effet", "Effet rapporté"),
+                ("gravite", "Gravité indiquée dans la fiche source"),
+                ("niveau_preuve", "Niveau de preuve indiqué"),
+                ("classe_preuve", "Catégorie de preuve"),
+                ("reference", "Référence / source")
+            ]:
+                valeur = str(ligne.get(colonne, "")).strip()
+                if valeur:
+                    st.write(f"**{libelle} :** {valeur}")
 
-# Recherche par plante ou médicament
-if terme:
-    mots = terme.strip().lower().split()
-
-    # Recherche dans le catalogue : nom commun, nom scientifique et synonymes.
-    masque_plantes = pd.Series(False, index=catalogue_plantes.index)
-    for colonne_nom in ["nom_commun", "nom_scientifique", "synonymes_recherche"]:
-        if colonne_nom in catalogue_plantes.columns:
-            masque_plantes = masque_plantes | catalogue_plantes[colonne_nom].astype(str).str.contains(
-                terme.strip(), case=False, na=False, regex=False
-            )
-    plantes_trouvees = catalogue_plantes[masque_plantes]
-
-    noms_scientifiques = (
-        plantes_trouvees["nom_scientifique"]
-        .astype(str)
-        .str.lower()
-        .tolist()
-    )
-
-    # Recherche dans les interactions
-    for mot in mots:
-        resultat = resultat[
-            resultat["plante"].astype(str).str.lower().str.contains(
-                mot, na=False, regex=False
-            )
-            |
-            resultat["medicament"].astype(str).str.lower().str.contains(
-                mot, na=False, regex=False
-            )
-            |
-            resultat["plante"].astype(str).str.lower().isin(
-                noms_scientifiques
-            )
-        ]
-
-# Couleurs selon la gravité
-def colorer_gravite(ligne):
-    gravite = str(ligne["gravite"]).lower()
-
-    if "élevée" in gravite or "elevee" in gravite:
-        couleur = "background-color: #ffcccc"
-    elif "modérée" in gravite or "moderee" in gravite:
-        couleur = "background-color: #ffe5b4"
-    elif "faible" in gravite:
-        couleur = "background-color: #d4edda"
-    elif "déterminer" in gravite or "determiner" in gravite:
-        couleur = "background-color: #e0e0e0"
-    else:
-        couleur = ""
-
-    return [couleur] * len(ligne)
-
-# Affichage des résultats
-if terme or gravite_choisie != "Toutes":
-    if resultat.empty:
-        st.warning("Aucune interaction trouvée.")
-    else:
-        st.success(f"{len(resultat)} interaction(s) trouvée(s).")
-
-        st.dataframe(
-            resultat.style.apply(colorer_gravite, axis=1),
-            use_container_width=True
-        )
-
-# Affichage de toutes les interactions
-st.divider()
-st.header("📋 Toutes les interactions")
-
-# Fiches détaillées des interactions
-st.subheader("📚 Fiches détaillées des interactions")
-
-for index, ligne in resultat.iterrows():
-
-    with st.expander(
-        f"🌿 {ligne['plante']} — 💊 {ligne['medicament']}"
-    ):
-
-        st.write("**Type d'interaction :**", ligne["type_interaction"])
-
-        st.write("**Mécanisme :**", ligne["mecanisme"])
-
-        st.write("**Effet possible :**", ligne["effet"])
-
-        st.write("**Gravité :**", ligne["gravite"])
-
-        st.write("**Niveau de preuve :**", ligne["niveau_preuve"])
-
-        st.write("**Référence scientifique :**", ligne["reference"])
-# =====================================
 # RECHERCHE SCIENTIFIQUE EN LIGNE
 # SUPP.AI
 # =====================================
